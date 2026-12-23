@@ -29,7 +29,7 @@ Do this before you ask anything. Look at:
 
 1. The tools this session has, also the ones that load only on demand. Match a connector by what it does, not by its name: some show an id in place of a name.
 2. `claude mcp list` and `claude plugin list`.
-3. `gh auth status` for GitHub, and Claude in Chrome for Discord: open <https://discord.com/app> once and see if the user is signed in.
+3. `gh auth status` for GitHub, and Claude in Chrome for Discord: open <https://discord.com/channels/@me> once and see if the user is signed in.
 
 Write one entry in `tools` for each tool that can feed the brief:
 
@@ -46,9 +46,17 @@ Write one entry in `tools` for each tool that can feed the brief:
 - Always write all seven, with `"ok": false` for one that is not connected.
 - Add any other connected tool that holds the user's meeting notes or work, with its own `id`. Set `"notes": true` when it has meeting notes.
 - Leave out connectors that have nothing to do with this work. Do not list them to the user.
+- If a tool is connected twice, for example two Atlassian connectors, use the one that answers, and write it once.
 - Do not connect anything yet, and do not stop because something is missing. The user decides on the page.
 
-**Company accounts only.** For each connected tool, make one read call that shows who is signed in, and write it in `account`. Compare it with the domain of the user's company account (`claude auth status`, or Atlassian). If a tool is on another account, read nothing else from it, set `"picked": false`, and say so in `note`, for example "Signed in with a private account". Keep the domain in `companyDomain`. Never type a password or a code for the user, and never ask for a token in the chat.
+**Company accounts only.** For each connected tool, make one read call that shows who is signed in, and write it in `account`. Compare it with the domain of the user's company account (`claude auth status`, or Atlassian). If a tool is on another account, read nothing else from it, set `"picked": false`, and say so in `note`, for example "Signed in with a private account". Keep the domain in `companyDomain`.
+
+Two tools do not show a company email, so check them in another way:
+
+- **GitHub** accounts are often personal. That is fine when the account can open the company's repositories. Find the company's GitHub organization from pull request links on the project's tickets, or from `gh api user/orgs`. Take only repositories of that organization, and never list the user's private ones. With more than one account in `gh auth status`, use the one that can open them. Write the organization in `note`.
+- **Discord** shows only a name. Write that name in `account`, and the user checks it on the page.
+
+Never type a password or a code for the user, and never ask for a token in the chat.
 
 ## 3. Collect the context
 
@@ -61,7 +69,7 @@ Use every tool that is connected with the company account. Read them at the same
 | Meeting notes (every connected source) | Who is in the project's meetings and which role they have there. Which sources have notes from the last 14 days. |
 | GitHub | Repositories where the user pushed or reviewed, and who reviews their work. |
 | Figma | The account only. Take the files from links on the user's tickets and pages. |
-| Discord | Names of channels and roles, as step 6 says. |
+| Discord | Names of channels, as step 6 says. |
 
 Fill in from this, and guess nothing:
 
@@ -76,7 +84,9 @@ If neither Atlassian nor Google Calendar is connected, there is too little to st
 
 ## 4. Find the project
 
-Find the Jira projects and the Confluence space of the project. Start with a search for the project's name, then add the Jira projects where the user has open or recent tickets. Mark as `picked` the ones that belong to the project. Do not ask yet, the user decides on the page.
+Find the Jira projects and the Confluence space of the project. Start with a search for the project's name, then add the Jira projects where the user has open or recent tickets. Leave out archived projects. Mark as `picked` the ones where the user had tickets in the last 60 days, and the project's roadmap. Put the others on the page, not picked.
+
+A list of Confluence spaces can miss one. So also search for pages about the project, and take the space where the newest pages are. Do not ask yet, the user decides on the page.
 
 ## 5. Find the team and the team leads
 
@@ -88,27 +98,28 @@ Use the user's full name to find who really works with them. Do not guess from m
 | Jira | Assignees and reporters in the picked projects in the last 60 days, people on the user's own tickets, and the lead of each Jira project. |
 | Confluence | Team, onboarding and planning pages in the space that name people and their roles. |
 | Meeting notes | Who speaks in the project's meetings, and in which role. |
-| Discord | In the project's server: the names and roles in the member list. Open no messages in this step. |
+| Discord | Nothing in this step. The member list shows only inside a channel, and no channel is opened yet. |
 
 Then build the list:
 
-1. Match a person across sources by full name or company email. Two people can share a first name, so always keep the full name. If you are not sure that two entries are the same person, ask.
+1. Match a person across sources by full name or company email. Two people can share a first name, so always keep the full name. The same person can have another last name in one tool. Two entries are one person when they have the same email, or when notes and tickets give both the same work. Then use the name from the calendar and say in `why` how the other tool shows it. If you are not sure, write both, and say so in `why`.
 2. Put a person on the list when at least two sources show them on the project, or when they share an open ticket with the user.
-3. Mark a **team lead** only when a source says it: a role on a page, a Discord role, the lead of a Jira project, or a leads meeting. Write where it says so in `why`. A job title that you only assume is not enough. If no source says who leads, mark nobody. The user marks the leads on the page.
-4. Leave out the user, bots, people who left, and people at the client. Clients are not on the company's Discord.
+3. Mark a **team lead** only when a source says it: a role on a page, or a leads meeting. Being the lead of a Jira project counts only when the person is also in the project's meetings. Write where it says so in `why`. A job title that you only assume is not enough. If no source says who leads, mark nobody. The user marks the leads on the page.
+4. One person can be invited with two addresses, also with one from the client. Write them once.
+5. Leave out the user, bots, people who left, and people at the client. Clients are not on the company's Discord.
 
 Do not ask about the list in the chat. It goes on the setup page, with the reason for each person in `why`, in plain words and under about 80 characters.
 
 ## 6. Find the Discord channels
 
-Read the list of channels in the sidebar of the project's server in Chrome. Read only the names and links. Open no channel and no direct message in this step. Never add a channel that is not there.
+Open `https://discord.com/channels/<server id>/channel-browser` in Chrome. It shows all channels without opening one. Do not open the server's plain link, because Discord then opens the last channel and can mark it as read. Take the names and links from the list on the left, scroll it to the end, and use only the channels in the project's category. Leave out voice channels. Open no channel and no direct message in this step. Never add a channel that is not there.
 
 Give each channel a `group`, so the page stays easy to read:
 
 - **Team:** for example general, team leads, product support, daily
 - **Build:** for example backend, frontend, QA, deployments
 - **Product and design:** for example design, product, AI research, feedback
-- **More:** the project's other channels
+- **Modules** or **More:** the project's other channels
 
 Mark as `picked` only the project's general channel and the ones that clearly fit the user's role.
 

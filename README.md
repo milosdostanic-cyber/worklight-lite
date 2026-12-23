@@ -147,7 +147,7 @@ To build it every morning, ask in the Claude desktop app: "Run /worklight-lite e
 - The page was built from the sample data and checked in a browser.
 - The author built a real brief with a personal version of the skill.
 - The setup page was filled in with sample data, and the copied answers were read back and saved.
-- The full setup with real accounts has not been tried by a new user yet.
+- The part that looks around and fills in the setup page was tried once with real accounts. The rest of the setup has not been tried by a new user yet.
 
 ## Problems
 
