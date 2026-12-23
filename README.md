@@ -68,10 +68,11 @@ The buttons on the page copy these commands for you.
 
 ```mermaid
 flowchart LR
-    A["GitHub, Jira, calendar,<br/>notes, Discord"] -->|Claude reads| B["data.json"]
-    B -->|build.py| C["One HTML page"]
-    C -->|Claude uploads| D["Private page<br/>on claude.ai"]
+    A["Your tools"] -->|Claude reads| B["data.json"]
+    B -->|build.py| C["Private page"]
 ```
+
+Claude reads your tools and writes `data.json`. Then `build.py` makes one HTML page, and Claude uploads it as a private page to your claude.ai account.
 
 There is no server and nothing to install with pip or npm. The scripts use only the Python standard library.
 
