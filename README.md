@@ -10,11 +10,11 @@ Worklight Lite is a [Claude Code](https://code.claude.com/docs/en/overview) skil
 - what people asked you for in Discord or in a meeting
 - decisions that change what you build
 
-![The daily brief, with made-up data](docs/brief.png)
+![The daily brief, with made-up data](docs/dev-brief.png)
 
 ## Quick start
 
-![Do these once: install, start the setup, check the page. Do this every day: get your brief.](docs/steps.png)
+![Do these once: install, start the setup, check the page. Do this every day: get your brief.](docs/dev-steps.png)
 
 You need Claude Code with a paid claude.ai plan, Python 3, Git, Jira, Google Calendar and GitHub. For Discord you also need [Chrome with the Claude extension](docs/help.md#set-up-discord).
 
@@ -43,7 +43,7 @@ Claude reads the tools you have connected and finds your repositories, projects,
 
 Claude gives you a link to a setup page. Fix what is wrong, press **Copy my answers**, and paste them into the same chat.
 
-![The setup page, with made-up data](docs/setup.png)
+![The setup page, with made-up data](docs/dev-setup.png)
 
 **4. Get your brief**
 

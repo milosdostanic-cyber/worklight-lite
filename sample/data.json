@@ -2,7 +2,7 @@
  "dateLabel": "Thursday, 15 January",
  "dateShort": "Thu 15 Jan",
  "iso": "2026-01-15",
- "summary": "Demo data. Review the pull request that blocks Priya, then fix the failing check on yours.",
+ "summary": "Demo data. Fix the test that blocks main, then review the pull request from Priya.",
  "meetings": [
   {
    "time": "10:00",
@@ -13,10 +13,74 @@
  ],
  "top": [
   {
-   "id": "review-booking-dates",
-   "title": "Review the pull request for booking dates",
+   "id": "fix-refund-test",
+   "title": "Fix the failing refund test on main",
+   "why": "CI is red since your merge for APP-198, so nobody can merge into main.",
+   "when": "Before the daily",
+   "people": [
+    "You",
+    "Priya"
+   ],
+   "tag": "Blocks dev",
+   "deliverable": {
+    "type": "Pull request",
+    "what": "A fix for the refund test, with all checks green."
+   },
+   "basis": {
+    "type": "assigned",
+    "source": [
+     "GitHub",
+     "Jira"
+    ],
+    "note": "Your pull request 479 broke the test, and APP-198 is assigned to you.",
+    "ref": "APP-198"
+   },
+   "next": [
+    {
+     "tool": "github",
+     "text": "Read the log of the failed CI job.",
+     "url": "https://github.com/example/app/actions",
+     "done": true
+    },
+    {
+     "tool": "github",
+     "text": "Fix the rounding in refund.ts.",
+     "url": "https://github.com/example/app/pull/485/files"
+    },
+    {
+     "tool": "github",
+     "text": "Push and wait for green checks.",
+     "url": "https://github.com/example/app/pull/485/checks"
+    },
+    {
+     "tool": "discord",
+     "text": "Tell Priya that main is green again.",
+     "url": "https://discord.com/channels/@me/000",
+     "draft": "Hey Priya, main is green again. The refund test failed because of rounding, fixed in 485."
+    }
+   ],
+   "context": "The refund is calculated in cents, but the test compares it with a rounded price.",
+   "explain": {
+    "what": "The app calculates refunds for cancelled bookings. One automatic test for it fails.",
+    "why": "The test runs on every pull request, so one failure stops the whole team. It started after your merge yesterday evening. The release branch is cut on Friday, and it needs a green main.",
+    "do": "Fix the rounding, push, and wait until all checks pass."
+   },
+   "sources": [
+    {
+     "label": "Pull request 479",
+     "url": "https://github.com/example/app/pull/479"
+    },
+    {
+     "label": "APP-198",
+     "url": "https://example.com/APP-198"
+    }
+   ]
+  },
+  {
+   "id": "review-webhook-retry",
+   "title": "Review pull request 482: retry failed webhooks",
    "why": "Priya cannot merge APP-214 before you review it.",
-   "when": "Before noon",
+   "when": "Today",
    "people": [
     "Priya",
     "You"
@@ -29,8 +93,7 @@
    "basis": {
     "type": "assigned",
     "source": [
-     "GitHub",
-     "Jira"
+     "GitHub"
     ],
     "note": "Priya asked you for a review on pull request 482.",
     "ref": "APP-214"
@@ -38,87 +101,60 @@
    "confirm": {
     "kind": "warn",
     "title": "Needs confirmation",
-    "text": "APP-214 does not say which time zone the dates must use."
+    "text": "APP-214 does not say how many retries are allowed."
    },
    "next": [
     {
-     "tool": "jira",
-     "text": "Ask about the time zone on the ticket.",
-     "url": "https://example.com/APP-214",
-     "done": true
-    },
-    {
      "tool": "github",
-     "text": "Read the changes in the date service.",
+     "text": "Read the changes.",
      "url": "https://github.com/example/app/pull/482/files"
     },
     {
      "tool": "github",
      "text": "Approve or ask for changes.",
      "url": "https://github.com/example/app/pull/482"
-    },
-    {
-     "tool": "discord",
-     "text": "Tell Priya that the review is done.",
-     "url": "https://discord.com/channels/@me/000",
-     "draft": "Hey Priya, I reviewed 482. The code looks good, but we still need an answer about the time zone on APP-214."
     }
    ],
-   "context": "The API returns dates in UTC. The form shows them in the time zone of the browser.",
    "explain": {
-    "what": "Priya changed how the booking form reads free days from the API. The change waits for your review.",
-    "why": "The booking form is in this week's release. Priya cannot merge without a review, and QA starts testing tomorrow. A wrong time zone would show some bookings on the wrong day.",
-    "do": "Read the changes, check how dates are converted, and leave your review."
-   },
-   "sources": [
-    {
-     "label": "Pull request 482",
-     "url": "https://github.com/example/app/pull/482"
-    },
-    {
-     "label": "APP-214",
-     "url": "https://example.com/APP-214"
-    }
-   ]
+    "what": "The app tells other systems about new bookings with webhooks. Priya added a retry for the ones that fail.",
+    "why": "Last week 14 webhooks were lost when a partner was offline. Priya's change sends them again. It waits only for your review.",
+    "do": "Check the delay between retries and that no webhook is sent twice."
+   }
   },
   {
-   "id": "fix-cancel-test",
-   "title": "Fix the failing test on your cancel booking branch",
-   "why": "One unit test fails on pull request 479, so you cannot merge APP-198.",
+   "id": "answer-rate-limit",
+   "title": "Answer Alex about the API rate limit",
+   "why": "Alex asked in #backend if 100 requests per minute is enough.",
    "when": "Today",
    "people": [
+    "Alex",
     "You"
    ],
    "tag": "To do",
    "deliverable": {
-    "type": "Pull request",
-    "what": "All checks pass on pull request 479."
+    "type": "Discord message",
+    "what": "A number and the reason for it."
    },
    "basis": {
     "type": "assigned",
     "source": [
-     "GitHub",
-     "Jira"
+     "Discord"
     ],
-    "note": "You opened pull request 479, and APP-198 is assigned to you.",
-    "ref": "APP-198"
+    "note": "Alex asked you by name in #backend.",
+    "ref": "Discord"
    },
    "next": [
     {
-     "tool": "github",
-     "text": "Read the failed check.",
-     "url": "https://github.com/example/app/pull/479/checks"
-    },
-    {
-     "tool": "github",
-     "text": "Fix the test and push.",
-     "url": "https://github.com/example/app/pull/479"
+     "tool": "discord",
+     "text": "Reply in #backend.",
+     "url": "https://discord.com/channels/100/204",
+     "draft": "100 per minute is enough for now. The highest we had last month was 62."
     }
    ],
    "explain": {
-    "what": "Your branch lets users cancel a booking. One test does not pass.",
-    "why": "The test expects a refund for every cancelled booking. On Monday the team decided that late cancellations get no refund. The test still checks the old rule.",
-    "do": "Change the test to the new rule, push, and check that everything passes."
+    "what": "The API limits how many requests one client can send.",
+    "why": "Alex sets the limit this week. A number that is too low blocks real users, and one that is too high does not protect the server.",
+    "do": "Check the highest number from last month and reply."
    }
   }
  ],
@@ -164,7 +200,7 @@
  "waiting": [
   {
    "who": "Dana",
-   "what": "Time zone rule for APP-214",
+   "what": "Retry rule for APP-214",
    "since": "Tue"
   }
  ],
