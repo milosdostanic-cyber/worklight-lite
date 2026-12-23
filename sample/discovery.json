@@ -1,23 +1,187 @@
 {
- "name": "Sam Rivera", "role": "designer", "project": "Hydra", "companyDomain": "example.com", "personalTools": [],
- "ticketBase": "https://example.atlassian.net/browse/", "claudePath": "~/.local/bin/claude", "workDir": "~/code/app", "notes": "granola", "figma": [],
- "jira": [{"key": "APP", "name": "Booking app", "picked": true}, {"key": "WEB", "name": "Website", "picked": true}, {"key": "OPS", "name": "Operations", "picked": false}],
- "confluence": [{"key": "APP", "name": "Booking app", "picked": true}, {"key": "HR", "name": "People", "picked": false}],
+ "name": "Sam Rivera",
+ "role": "designer",
+ "project": "Hydra",
+ "companyDomain": "example.com",
+ "personalTools": [],
+ "ticketBase": "https://example.atlassian.net/browse/",
+ "claudePath": "~/.local/bin/claude",
+ "workDir": "~/code/app",
+ "figma": [],
+ "tools": [
+  {
+   "id": "atlassian",
+   "name": "Jira and Confluence",
+   "ok": true,
+   "account": "sam@example.com"
+  },
+  {
+   "id": "calendar",
+   "name": "Google Calendar",
+   "ok": true,
+   "account": "sam@example.com"
+  },
+  {
+   "id": "discord",
+   "name": "Discord",
+   "ok": true,
+   "account": "sam.rivera",
+   "note": "Read in your Chrome"
+  },
+  {
+   "id": "figma",
+   "name": "Figma",
+   "ok": true,
+   "account": "sam@example.com"
+  },
+  {
+   "id": "granola",
+   "name": "Granola",
+   "ok": true,
+   "account": "sam@example.com",
+   "notes": true,
+   "notesPicked": true
+  },
+  {
+   "id": "drive",
+   "name": "Google Drive",
+   "ok": true,
+   "account": "sam@example.com",
+   "notes": true,
+   "notesPicked": true
+  },
+  {
+   "id": "github",
+   "name": "GitHub",
+   "ok": false
+  }
+ ],
+ "jira": [
+  {
+   "key": "APP",
+   "name": "Booking app",
+   "picked": true
+  },
+  {
+   "key": "WEB",
+   "name": "Website",
+   "picked": true
+  },
+  {
+   "key": "OPS",
+   "name": "Operations",
+   "picked": false
+  }
+ ],
+ "confluence": [
+  {
+   "key": "APP",
+   "name": "Booking app",
+   "picked": true
+  },
+  {
+   "key": "HR",
+   "name": "People",
+   "picked": false
+  }
+ ],
  "team": [
-  {"name": "Alex Kim", "role": "Engineering lead", "lead": true, "why": "Lead of APP in Jira, invited to the daily", "picked": true, "dm": true},
-  {"name": "Dana Osei", "role": "Product manager", "lead": true, "why": "Named as product lead on the team page", "picked": true, "dm": true},
-  {"name": "Priya Shah", "role": "Developer", "lead": false, "why": "Shares APP-214 with you, invited to the daily", "picked": true, "dm": true},
-  {"name": "Jordan Lee", "role": "QA", "lead": false, "why": "Invited to the daily, tested 6 tickets in APP", "picked": true, "dm": false}
+  {
+   "name": "Alex Kim",
+   "role": "Engineering lead",
+   "lead": true,
+   "why": "Lead of APP in Jira, invited to the daily",
+   "picked": true,
+   "dm": true
+  },
+  {
+   "name": "Dana Osei",
+   "role": "Product manager",
+   "lead": true,
+   "why": "Named as product lead on the team page",
+   "picked": true,
+   "dm": true
+  },
+  {
+   "name": "Priya Shah",
+   "role": "Developer",
+   "lead": false,
+   "why": "Shares APP-214 with you, invited to the daily",
+   "picked": true,
+   "dm": true
+  },
+  {
+   "name": "Jordan Lee",
+   "role": "QA",
+   "lead": false,
+   "why": "Invited to the daily, tested 6 tickets in APP",
+   "picked": true,
+   "dm": false
+  }
  ],
  "channels": [
-  {"name": "general", "url": "https://discord.com/channels/100/201", "group": "Team", "picked": true},
-  {"name": "team-leads", "url": "https://discord.com/channels/100/202", "group": "Team", "picked": false},
-  {"name": "product-support", "url": "https://discord.com/channels/100/203", "group": "Team", "picked": false},
-  {"name": "backend", "url": "https://discord.com/channels/100/204", "group": "Build", "picked": false},
-  {"name": "frontend", "url": "https://discord.com/channels/100/205", "group": "Build", "picked": false},
-  {"name": "qa", "url": "https://discord.com/channels/100/206", "group": "Build", "picked": false},
-  {"name": "design", "url": "https://discord.com/channels/100/207", "group": "Product and design", "picked": true},
-  {"name": "ai-research", "url": "https://discord.com/channels/100/208", "group": "Product and design", "picked": false}
+  {
+   "name": "general",
+   "url": "https://discord.com/channels/100/201",
+   "group": "Team",
+   "picked": true
+  },
+  {
+   "name": "team-leads",
+   "url": "https://discord.com/channels/100/202",
+   "group": "Team",
+   "picked": false
+  },
+  {
+   "name": "product-support",
+   "url": "https://discord.com/channels/100/203",
+   "group": "Team",
+   "picked": false
+  },
+  {
+   "name": "backend",
+   "url": "https://discord.com/channels/100/204",
+   "group": "Build",
+   "picked": false
+  },
+  {
+   "name": "frontend",
+   "url": "https://discord.com/channels/100/205",
+   "group": "Build",
+   "picked": false
+  },
+  {
+   "name": "qa",
+   "url": "https://discord.com/channels/100/206",
+   "group": "Build",
+   "picked": false
+  },
+  {
+   "name": "design",
+   "url": "https://discord.com/channels/100/207",
+   "group": "Product and design",
+   "picked": true
+  },
+  {
+   "name": "ai-research",
+   "url": "https://discord.com/channels/100/208",
+   "group": "Product and design",
+   "picked": false
+  }
  ],
- "repos": [{"name": "app", "url": "https://github.com/example/app", "picked": false}, {"name": "prototype", "url": "https://github.com/example/prototype", "picked": true, "who": "designer"}]
+ "repos": [
+  {
+   "name": "app",
+   "url": "https://github.com/example/app",
+   "picked": false
+  },
+  {
+   "name": "prototype",
+   "url": "https://github.com/example/prototype",
+   "picked": true,
+   "who": [
+    "designer"
+   ]
+  }
+ ]
 }

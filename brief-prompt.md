@@ -10,7 +10,7 @@ Make today's brief for the user in `~/.worklight-lite/config.json`. It says what
 
 ## 2. Read the sources
 
-Read only what the config names, plus the calendar. Do not write, comment, move or send anything. Read every source again on each build. Do not reuse conclusions from an earlier build.
+Read only the tools in `tools` and what `sources` names. Do not write, comment, move or send anything. Read every source again on each build. Do not reuse conclusions from an earlier build.
 
 | Source | What to take |
 |---|---|
@@ -19,7 +19,7 @@ Read only what the config names, plus the calendar. Do not write, comment, move 
 | Confluence | Changed pages in `confluenceSpaces` that mention the user or their role. |
 | Discord, direct messages | Every person in `team` with a `dm`. Take requests to the user, promises by the user, answers and decisions. |
 | Discord, channels | Every channel in `chatChannels`. Take announcements, questions to the user or their role, and decisions. |
-| Meeting notes | `meetingNotes`. Notes made by a tool can give a task to the wrong person, so check a surprising item in a second source. |
+| Meeting notes | Every source in `meetingNotes`. When two sources cover the same meeting, read both and put it on the page once. If they disagree, add a card to `checks`. Notes made by a tool can give a task to the wrong person, so check a surprising item in a second source. |
 | Figma | `figmaFiles`: open comments from other people, and frames marked Ready for Dev. |
 | GitHub | The repositories in `repos`: reviews requested from the user, their open pull requests, failing checks. |
 | Notes file | If `notesFile` is set, read its newest entries. |

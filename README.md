@@ -33,16 +33,17 @@ To only look around first, type `/worklight-lite demo`, or `/worklight-lite demo
 
 You do it once. It takes a few minutes.
 
-1. **Claude checks your tools** and helps you connect what is missing. You sign in yourself.
-2. **Claude looks around.** From your first and last name it finds who works with you on the project and who the team leads are. It uses the project's meetings, Jira tickets, Confluence pages and Discord roles. It also lists your projects and the Discord channels. The default project is Hydra.
-3. **You check it on the setup page.** Claude gives you a link to a private page with six cards:
+1. **Claude looks around by itself.** It sees which tools you already have connected, such as Jira, Google Calendar, Granola, GitHub or Figma. From them it finds your projects, who works with you, who the team leads are and which Discord channels exist. It only reads. The default project is Hydra.
+2. **You check it on the setup page.** Claude gives you a link to a private page. Most of it is filled in, and you can change all of it:
    - you and your role
+   - your tools: which are connected, which to use, and which to connect
    - your team, the team leads, and whose one-to-one messages with you Claude can read
    - the Discord channels to follow, such as general, product support, QA, backend, frontend, AI research or design
    - Jira projects and Confluence spaces
-   - meeting notes, Figma files and repositories
+   - where your meeting notes come from (you can pick more than one), Figma files and repositories
    - your work folder
-4. **You press Copy my answers and paste them into the Claude chat.** Claude tests each source, saves your answers and shows you the commands.
+3. **You press Copy my answers and paste them into the Claude chat.** If you picked a tool that is not connected, Claude helps you connect it. You sign in yourself.
+4. **Claude tests each source,** saves your answers and shows you the commands.
 
 To change something later, type `/worklight-lite setup`. The page opens with your saved answers.
 

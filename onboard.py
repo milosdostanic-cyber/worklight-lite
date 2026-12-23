@@ -13,8 +13,8 @@ import argparse, json, os, re, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROLES = {'designer', 'pm', 'developer', 'qa', 'lead'}
-NOTES = {'granola', 'drive', ''}
-WHO = {'developer': ['developer'], 'designer': ['designer'], 'both': ['developer', 'designer']}
+WHO = ('developer', 'designer')
+MUST = {'atlassian': 'Jira and Confluence', 'calendar': 'Google Calendar'}  # no brief without these
 DISCORD = re.compile(r'https://discord\.com/channels/\d+/\d+/?')
 FIGMA = re.compile(r'https://(www\.)?figma\.com/\S+')
 GITHUB = re.compile(r'https://github\.com/[\w.-]+/[\w.-]+/?')
@@ -46,7 +46,12 @@ def saved_picks(d, c):
     for key in ('name', 'role', 'project', 'workDir'):
         d[key] = c.get(key) or d.get(key, '')
     src = c.get('sources', {})
-    d['notes'], d['figma'], d['desktop'] = src.get('meetingNotes', ''), src.get('figmaFiles', []), bool(c.get('desktopButtons'))
+    d['figma'], d['desktop'] = src.get('figmaFiles', []), bool(c.get('desktopButtons'))
+    notes = src.get('meetingNotes') or []
+    for t in d['tools']:
+        if 'tools' in c:
+            t['picked'] = t['id'] in c['tools']
+        t['notesPicked'] = t['id'] in ([notes] if isinstance(notes, str) else notes)
     for item in d['jira']:
         item['picked'] = item['key'] in src.get('jiraProjects', [])
     for item in d['confluence']:
@@ -66,21 +71,24 @@ def saved_picks(d, c):
           lambda o: {'name': o['name'], 'role': o.get('role', ''), 'lead': bool(o.get('lead')), 'why': o.get('why', ''), 'dm': bool(o.get('readDm'))})
     merge(d['channels'], src.get('chatChannels', []), lambda x, o: x['url'] == o['url'] if x.get('url') and o.get('url') else x['name'].casefold() == o['name'].casefold(), lambda o: {'name': o['name'], 'url': o.get('url', '')})
     merge(d['repos'], c.get('repos', []), lambda x, o: x['name'] == o['name'],
-          lambda o: {'name': o['name'], 'url': o.get('url', ''), 'path': o.get('path', ''), 'who': 'both' if len(o.get('changedBy', [])) > 1 else (o.get('changedBy') or ['developer'])[0]})
+          lambda o: {'name': o['name'], 'url': o.get('url', ''), 'path': o.get('path', ''), 'who': [w for w in o.get('changedBy', []) if w in WHO]})
 
 
 def page(a, home):
     d = read(a.discovery or os.path.join(home, 'discovery.json'), 'Write it first, as onboarding.md says.')
     bad = []
-    for key in ('jira', 'confluence', 'team', 'channels', 'repos'):
+    for key in ('tools', 'jira', 'confluence', 'team', 'channels', 'repos'):
         if not isinstance(d.setdefault(key, []), list):
             stop(f'"{key}" in discovery.json must be a list.')
-    for key, fields in (('jira', ('key', 'name')), ('confluence', ('key', 'name')), ('team', ('name', 'why')), ('channels', ('name', 'url')), ('repos', ('name',))):
+    for key, fields in (('tools', ('id', 'name')), ('jira', ('key', 'name')), ('confluence', ('key', 'name')), ('team', ('name', 'why')), ('channels', ('name', 'url')), ('repos', ('name',))):
         for item in d[key]:
             bad += [f'{key}: {item.get("name") or item} has no "{f}"' for f in fields if not item.get(f)]
     for c in d['channels']:
         if c.get('url') and not DISCORD.fullmatch(c['url']):
             bad.append(f'channels: {c.get("name")} needs a link like https://discord.com/channels/123/456')
+    ids = [t.get('id') for t in d['tools']]
+    bad += [f'tools: "{i}" must be small letters and hyphens, and only once' for i in ids if not re.fullmatch(r'[a-z][a-z-]{1,30}', str(i)) or ids.count(i) > 1]
+    bad += [f'tools: "{m}" is missing. Add it with "ok": false when it is not connected' for m in MUST if m not in ids]
     full = [p.get('name', '').casefold() for p in d['team']]
     bad += [f'team: {n} is there twice' for n in sorted({n for n in full if full.count(n) > 1})]
     if bad:
@@ -90,6 +98,10 @@ def page(a, home):
         old = read(config)
         if old.get('sources'):
             saved_picks(d, old)
+    for t in d['tools']:
+        t.setdefault('picked', bool(t.get('ok')))
+    for r in d['repos']:
+        r['who'] = [w for w in ([r['who']] if isinstance(r.get('who'), str) else r.get('who') or []) if w in WHO] or ['developer']
     d['setup'] = time.strftime('%Y%m%d%H%M%S')
     for key, letter in (('team', 'p'), ('channels', 'c'), ('repos', 'r')):
         for i, item in enumerate(d[key], 1):
@@ -101,7 +113,7 @@ def page(a, home):
         html = f.read()
     style = re.search(r'<style>\n(.*?)</style>', brief, re.S).group(1)
     logo = re.search(r'<a class="logo".*?</a>', brief, re.S).group(0).replace('<a class="logo" href="#home"', '<span class="logo" role="img"').replace('</a>', '</span>')
-    shown = {k: d[k] for k in ('setup', 'name', 'role', 'project', 'jira', 'confluence', 'team', 'channels', 'repos', 'notes', 'figma', 'workDir', 'desktop') if k in d}
+    shown = {k: d[k] for k in ('setup', 'name', 'role', 'project', 'tools', 'jira', 'confluence', 'team', 'channels', 'repos', 'figma', 'workDir', 'desktop') if k in d}
     # "<" is escaped so that a name from a chat or a ticket can never close the script tag.
     data = json.dumps(shown, ensure_ascii=False).replace('<', '\\u003c').replace('\u2028', '\\u2028').replace('\u2029', '\\u2029')
     parts = {'/*STYLE*/': style, '<!--LOGO-->': logo, '/*SETUP*/': 'const SETUP = ' + data + ';'}
@@ -110,7 +122,7 @@ def page(a, home):
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, 'w', encoding='utf-8') as f:
         f.write(html)
-    print(f'Built {out}: {len(d["team"])} people, {len(d["channels"])} channels, {len(d["jira"])} Jira projects')
+    print(f'Built {out}: {sum(bool(t.get("ok")) for t in d["tools"])} of {len(d["tools"])} tools connected, {len(d["team"])} people, {len(d["channels"])} channels, {len(d["jira"])} Jira projects')
 
 
 def save(a, home):
@@ -142,10 +154,13 @@ def save(a, home):
     if ans.get('role') not in ROLES:
         bad.append('the role is missing')
     jira = [k for k in ans.get('jira', []) if k in {x['key'] for x in d['jira']}]
-    if not jira:
+    if d['jira'] and not jira:
         bad.append('no Jira project is picked')
-    if ans.get('notes', '') not in NOTES:
-        bad.append('the meeting notes choice is not known')
+    known = {t['id']: t for t in d['tools']}
+    tools, notes = ans.get('tools', []), ans.get('notes', [])
+    if not isinstance(tools, list) or not isinstance(notes, list) or any(t not in known for t in tools + notes):
+        stop('A tool in the answers is not on this page. Ask the user to copy the answers again.')
+    tools = [t for t in known if t in tools or t in notes]  # a picked source of notes is a tool the brief reads
     figma = [u for u in ans.get('figma', []) if FIGMA.fullmatch(str(u))]
     bad += [f'not a Figma link: {text(u)}' for u in ans.get('figma', []) if u not in figma]
     repos = [u for u in ans.get('otherRepos', []) if GITHUB.fullmatch(str(u))]
@@ -170,18 +185,22 @@ def save(a, home):
         **old, 'setupDone': False, 'name': text(ans['name']), 'role': ans['role'], 'project': text(ans.get('project')) or 'Hydra',
         'companyDomain': d.get('companyDomain') or old.get('companyDomain', ''), 'personalTools': d.get('personalTools') or old.get('personalTools', []),
         'workDir': text(ans.get('workDir'), 400) or '~', 'homeDir': a.home, 'claudePath': d.get('claudePath') or old.get('claudePath') or '~/.local/bin/claude',
-        'desktopButtons': ans.get('desktop') is True, 'ticketBase': d.get('ticketBase') or old.get('ticketBase', ''), 'projects': jira, 'people': old.get('people', {}), 'team': team,
-        'repos': [{'name': r['name'], 'url': r.get('url', ''), 'path': r.get('path', ''), 'changedBy': WHO.get(pick.get('who'), ['developer'])}
+        'desktopButtons': ans.get('desktop') is True, 'ticketBase': d.get('ticketBase') or old.get('ticketBase', ''), 'tools': tools, 'projects': jira, 'people': old.get('people', {}), 'team': team,
+        'repos': [{'name': r['name'], 'url': r.get('url', ''), 'path': r.get('path', ''), 'changedBy': [w for w in WHO if w in (pick.get('who') or [])] or ['developer']}
                   for r, pick in zip(found('repos', [x.get('id') for x in ans.get('repos', [])], 'repository'), ans.get('repos', []))]
                  + [{'name': u.rstrip('/').split('/')[-1], 'url': u, 'path': '', 'changedBy': ['developer']} for u in repos],
         'sources': {**old.get('sources', {}), 'jiraProjects': jira, 'confluenceSpaces': [k for k in ans.get('confluence', []) if k in {x['key'] for x in d['confluence']}],
                     'chatChannels': [{'name': c['name'], 'url': c['url']} for c in found('channels', ans.get('channels', []), 'channel')]
                                     + [{'name': text(n, 80), 'url': ''} for n in ans.get('otherChannels', []) if text(n)],
-                    'figmaFiles': figma, 'meetingNotes': ans.get('notes', ''), 'calendar': 'primary', 'notesFile': old.get('sources', {}).get('notesFile', '')},
+                    'figmaFiles': figma, 'meetingNotes': notes, 'calendar': 'primary', 'notesFile': old.get('sources', {}).get('notesFile', '')},
     }
     write(os.path.join(home, 'config.json'), config)
     print(f'Saved the answers of {config["name"]} to {os.path.join(home, "config.json")}. Setup is not finished yet.')
-    todo = [f'Find the direct message link of {p["name"]} and write it in team[].dm' for p in team if p['readDm'] and not p['dm']]
+    todo = [f'Help the user connect {known[t]["name"]}, then look up what it adds' for t in tools if not known[t].get('ok')]
+    todo += [f'Ask the user: {MUST[m]} is not picked, and there is no brief without it' for m in MUST if m not in tools]
+    if 'atlassian' in tools and not jira:
+        todo.append('Find the Jira projects, ask which ones to read, and write projects and sources.jiraProjects')
+    todo += [f'Find the direct message link of {p["name"]} and write it in team[].dm' for p in team if p['readDm'] and not p['dm']]
     todo += [f'Find the channel "{c["name"]}" on the server and write its link' for c in config['sources']['chatChannels'] if not c['url']]
     if not any(p['lead'] for p in team):
         todo.append('No team lead is marked. Ask the user if that is right')
@@ -195,14 +214,17 @@ def finish(a, home):
     for link in [p['dm'] for p in c['team'] if p.get('dm')] + [x['url'] for x in src['chatChannels'] if x['url']]:
         if not re.fullmatch(r'https://discord\.com/channels/(@me|\d+)/\d+/?', link):
             stop(f'Not a Discord link: {link}')
+    skipped = [x.strip().casefold() for x in a.skipped.split(',') if x.strip()]
+    lost = [MUST[m] for m in MUST if m not in c.get('tools', []) or any(s in MUST[m].casefold() for s in skipped)]
+    if lost or not src.get('jiraProjects'):
+        stop('Not ready: ' + ', '.join(lost or ['no Jira project']) + '. There is no brief without it.')
     c['setupDone'] = True
     write(path, c)
     dms = sorted((p for p in c['team'] if p.get('dm')), key=lambda p: not p['lead'])
     chans = [x['name'] for x in src['chatChannels'] if x['url']]
     more = ['Jira ' + ', '.join(src['jiraProjects'])] + (['Confluence'] if src['confluenceSpaces'] else []) + ['Google Calendar']
-    more += [{'granola': 'Granola', 'drive': 'Google Drive'}[src['meetingNotes']]] if src['meetingNotes'] else []
+    more += [{'granola': 'Granola', 'drive': 'Google Drive'}.get(n, n.replace('-', ' ').title()) for n in src['meetingNotes']]
     more += (['Figma'] if src['figmaFiles'] else []) + (['GitHub'] if c.get('repos') else [])
-    skipped = [x.strip().casefold() for x in a.skipped.split(',') if x.strip()]
     more = [x for x in more if x.split()[0].casefold() not in skipped]
     lines = [f'**Worklight Lite is ready, {c["name"].split()[0]}.**', '', 'I follow:',
              '- Direct messages: ' + (', '.join(p['name'] + (' (lead)' if p['lead'] else '') for p in dms) or 'none'),

@@ -1,6 +1,6 @@
 ---
 name: worklight-lite
-description: A short daily work brief as a private Claude artifact page, with today's tasks, the week, meetings, who you wait for, decisions, checks and what comes later. "setup" runs the onboarding (finds your team, team leads and Discord channels, and opens a setup page to check them), "answers {...}" takes the text copied from the setup page, "demo" shows the page with sample data, "build" (default) reads your tools and updates the page, "start <id>" opens work on one card, "check <id>" checks if it is done, "done <id>" reports finished work, "list" shows today's ids. Use when the user runs /worklight-lite, pastes a "/worklight-lite ..." command from the page, or asks to make or refresh their Worklight Lite brief.
+description: A short daily work brief as a private Claude artifact page, with today's tasks, the week, meetings, who you wait for, decisions, checks and what comes later. "setup" runs the onboarding (sees which tools are connected, finds your team, team leads and Discord channels with them, and opens a setup page to check and change it all), "answers {...}" takes the text copied from the setup page, "demo" shows the page with sample data, "build" (default) reads your tools and updates the page, "start <id>" opens work on one card, "check <id>" checks if it is done, "done <id>" reports finished work, "list" shows today's ids. Use when the user runs /worklight-lite, pastes a "/worklight-lite ..." command from the page, or asks to make or refresh their Worklight Lite brief.
 ---
 
 # Worklight Lite
@@ -20,7 +20,7 @@ Never write personal data into the skill folder. Keep it in `~/.worklight-lite`.
 
 - No argument or `build`: **Build**.
 - `setup` or `init`: **Setup**.
-- `answers {...}`: the user pasted the text from the setup page. Go to step 9 of `onboarding.md`, **Take the answers**.
+- `answers {...}`: the user pasted the text from the setup page. Go to step 8 of `onboarding.md`, **Take the answers**.
 - `demo`: **Demo**.
 - `demo setup`: **Demo**, with the setup page.
 - `start <id>`: **Start a card**.
@@ -33,7 +33,7 @@ If `~/.worklight-lite/config.json` is missing or has `"setupDone": false`, run *
 
 ## Required connectors
 
-Read only from the user's company accounts, as `onboarding.md`, section **Company accounts only**, explains.
+Read only from the user's company accounts, as `onboarding.md`, step 2, explains. Read only the tools in `tools` in the config.
 
 | Role (`role` in config) | Required | Recommended |
 |---|---|---|
@@ -45,11 +45,11 @@ Read only from the user's company accounts, as `onboarding.md`, section **Compan
 
 Discord has no connector here. Read it in the user's own Chrome with Claude in Chrome, as `README.md`, section "Set up Discord", explains.
 
-Before every **Build**, make one small read call to each required tool. If Atlassian or Google Calendar does not answer, name it, offer to connect it as in `onboarding.md`, step 4, and stop. If another source fails, build without it, list it on the page with `ok: false`, and say so in the reply.
+Before every **Build**, make one small read call to each required tool. If Atlassian or Google Calendar does not answer, name it, offer to connect it as in `onboarding.md`, step 9, and stop. If another source fails, build without it, list it on the page with `ok: false`, and say so in the reply.
 
 ## Setup
 
-Read `onboarding.md` in this folder and follow every step. It has two parts: first you look around and make the setup page, then the user pastes the answers and you test and save them.
+Read `onboarding.md` in this folder and follow every step. It has two parts. First you see which tools are connected, collect the context from them by yourself and make the setup page. Then the user pastes the answers, and you connect what they picked, test and save.
 
 ## Demo
 

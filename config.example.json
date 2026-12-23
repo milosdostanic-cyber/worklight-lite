@@ -5,6 +5,12 @@
   "companyDomain": "example.com",
   "personalTools": [],
   "project": "Hydra",
+  "tools": [
+    "atlassian",
+    "calendar",
+    "discord",
+    "figma"
+  ],
   "workDir": "~/code/my-project",
   "homeDir": "~/.worklight-lite",
   "claudePath": "~/.local/bin/claude",
@@ -56,7 +62,7 @@
       }
     ],
     "figmaFiles": [],
-    "meetingNotes": "",
+    "meetingNotes": [],
     "calendar": "primary",
     "notesFile": ""
   }
