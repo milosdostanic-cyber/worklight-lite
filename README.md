@@ -57,13 +57,13 @@ Most of it is filled in. Change what is wrong, press **Copy my answers**, and pa
 
 ### 4. Get your brief
 
-Type `/worklight-lite` again. Claude gives you the link to your page. Do this every morning. The link stays the same.
+Type `/worklight-lite` again. Claude gives you the link to your page. Do this every morning, the link does not change.
 
 **Only want to look first?** Type `/worklight-lite demo`. It uses made-up data and needs no work tools.
 
 ## Commands
 
-You can type these yourself, or use the buttons on the page.
+The buttons on your page copy these for you. You can also type them.
 
 | Command | What it does |
 |---|---|
