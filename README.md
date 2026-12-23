@@ -1,164 +1,83 @@
 # Worklight Lite
 
-Worklight Lite is a Claude Code skill. It reads your work tools and builds one private page for your day.
+**One private page that tells you what to do today.**
 
-The page shows:
+Worklight Lite is a skill for Claude Code. It reads your work tools, such as Jira, your calendar, meeting notes and Discord. Then it builds one page with:
 
-- **Today and Week:** your tasks in order, with the reason, the steps and links.
-- **Meetings and Waiting on others:** next to your tasks.
-- **Context:** what was decided, what to check, what comes later and who is away.
+- your tasks in order, each with the reason, the steps and links
+- today's meetings, and who you are waiting for
+- what was decided, and what comes later
 
-It is the short version of Worklight. It has no strategy page and no standup text. Everything is in English.
+It only reads. It never sends a message for you.
 
-## Quick start
+![The daily brief, with made-up data](docs/brief.png)
 
-1. Check that you have what is listed in [Before you start](#before-you-start).
-2. Clone the repository into your Claude Code skills folder:
+## How it works
 
-   ```bash
-   git clone https://github.com/milosdostanic-cyber/worklight-lite.git ~/.claude/skills/worklight-lite
-   ```
+![Do these once: install, start the setup, check the page. Do this every day: get your brief.](docs/steps.png)
 
-3. Start `claude --chrome` and type:
-
-   ```text
-   /worklight-lite
-   ```
-
-The first time, it runs the setup. When that ends, it tells you how to make your brief.
-
-To only look around first, type `/worklight-lite demo`, or `/worklight-lite demo setup` for the setup page. Both use made-up data and need no tools.
-
-## How the setup works
-
-You do it once. It takes a few minutes.
-
-1. **Claude looks around by itself.** It sees which tools you already have connected, such as Jira, Google Calendar, Granola, GitHub or Figma. From them it finds your projects, who works with you, who the team leads are and which Discord channels exist. It only reads. The default project is Hydra.
-2. **You check it on the setup page.** Claude gives you a link to a private page. Most of it is filled in, and you can change all of it:
-   - you and your role
-   - your tools: which are connected, which to use, and which to connect
-   - your team, the team leads, and whose one-to-one messages with you Claude can read
-   - the Discord channels to follow, such as general, product support, QA, backend, frontend, AI research or design
-   - Jira projects and Confluence spaces
-   - where your meeting notes come from (you can pick more than one), Figma files and repositories
-   - your work folder
-3. **You press Copy my answers and paste them into the Claude chat.** If you picked a tool that is not connected, Claude helps you connect it. You sign in yourself.
-4. **Claude tests each source,** saves your answers and shows you the commands.
-
-To change something later, type `/worklight-lite setup`. The page opens with your saved answers.
-
-## Before you start
+### Before you start
 
 You need:
 
-- **Claude Code**, a recent version. Run `claude update` to get it.
-- **A claude.ai account on a Pro, Max, Team or Enterprise plan.** Sign in with `/login`. An API key cannot create the page.
-- **Python 3** and **Git**.
-- **Google Chrome** with the Claude in Chrome extension, for Discord.
+- [Claude Code](https://code.claude.com/docs/en/overview), signed in with a paid claude.ai plan
+- Jira and Google Calendar. Designers also need Figma, and developers and team leads need GitHub. The setup helps you [connect them](docs/help.md#connect-your-tools).
+- Python 3 and Git
+- Google Chrome with the Claude in Chrome extension, for Discord ([how to set it up](docs/help.md#set-up-discord))
 
-## Connect your tools
+### 1. Install
 
-The onboarding does this with you. Use these steps only if you want to do it yourself.
-
-| Your role | Required | Recommended |
-|---|---|---|
-| Product designer | Atlassian (Jira and Confluence), Google Calendar, Discord, Figma | Granola, Google Drive |
-| Product manager | Atlassian, Google Calendar, Discord | Granola, Google Drive, Figma |
-| Developer | Atlassian, Google Calendar, Discord, GitHub | Granola, Google Drive, Figma |
-| QA | Atlassian, Google Calendar, Discord | GitHub, Granola, Google Drive |
-| Team lead | Atlassian, Google Calendar, Discord, GitHub | Granola, Google Drive |
-
-Run the commands in your terminal, not inside a Claude Code session.
-
-**Google Calendar and Google Drive:** add them at <https://claude.ai/customize/connectors>.
-
-**Atlassian**
+Copy this into your terminal:
 
 ```bash
-claude mcp add --transport http --scope user atlassian https://mcp.atlassian.com/v2/mcp
+git clone https://github.com/milosdostanic-cyber/worklight-lite.git ~/.claude/skills/worklight-lite
 ```
 
-**Figma**
+### 2. Start the setup
+
+Open Claude Code:
 
 ```bash
-claude plugin install figma@claude-plugins-official
+claude --chrome
 ```
 
-**Granola**
+Then type:
 
-```bash
-claude mcp add --transport http --scope user granola https://mcp.granola.ai/mcp
+```text
+/worklight-lite
 ```
 
-**GitHub:** the easiest way is the GitHub CLI.
+Claude looks at the tools you have connected. It finds your projects, your team and your channels, and gives you a link to a setup page.
 
-```bash
-gh auth login
-```
+### 3. Check the page
 
-Then start `claude`, type `/mcp`, and sign in to each tool with your company account.
+Most of it is filled in. Change what is wrong, press **Copy my answers**, and paste them into the same Claude chat. Claude tests your tools and tells you when it is ready.
 
-## Set up Discord
+![The setup page, with made-up data](docs/setup.png)
 
-Claude opens Discord in your Chrome, in a new tab, with the account that is signed in there. You do not need a bot or a token.
+### 4. Get your brief
 
-1. Install the **Claude in Chrome** extension from the Chrome Web Store, and sign in with the same claude.ai account you use in Claude Code.
-2. Open <https://discord.com/app> in Chrome and sign in. The Discord desktop app is not enough.
-3. Start Claude Code with Chrome turned on:
+Type `/worklight-lite` again. Claude gives you the link to your page. Do this every morning, the link does not change.
 
-   ```bash
-   claude --chrome
-   ```
+**Only want to look first?** Type `/worklight-lite demo`. It uses made-up data and needs no work tools.
 
-4. Type `/chrome` and check that the extension is connected. Here you can also turn Chrome on by default.
-5. When Claude asks to use discord.com, allow it.
+## Commands
 
-Good to know:
-
-- Claude reads only the people and channels you picked. It never sends a message.
-- When Claude opens a chat, Discord can mark its messages as read.
-- If Discord shows a sign-in page or a CAPTCHA, Claude stops there. Sign in yourself and run the command again.
-- Check that your company and Discord's terms allow this.
-
-## Daily use
+The buttons on your page copy these for you. You can also type them.
 
 | Command | What it does |
 |---|---|
-| `/worklight-lite` | Builds today's brief and updates your page |
-| `/worklight-lite list` | Shows today's cards |
-| `/worklight-lite start <id>` | Reads the sources for one card, asks a few questions, then does the work |
-| `/worklight-lite check <id>` | Checks your tools to see if the card is done |
-| `/worklight-lite done <id>` | Reports finished work, so the open page updates |
+| `/worklight-lite` | Makes today's brief |
+| `/worklight-lite list` | Shows today's tasks and their ids |
+| `/worklight-lite start <id>` | Starts work on a task with Claude |
+| `/worklight-lite check <id>` | Checks if a task is done |
+| `/worklight-lite done <id>` | Marks a task as done |
 | `/worklight-lite setup` | Changes your team, channels or tools |
-| `/worklight-lite demo` | Shows the page with made-up data. Add `setup` to see the setup page |
 
-The buttons on the page copy these commands. Paste them into Claude Code.
+## Good to know
 
-To build it every morning, ask in the Claude desktop app: "Run /worklight-lite every working day at 9:00." The app must be open and the computer awake.
+- Your page is private, and your settings stay on your computer. [More about your data](docs/help.md#your-data)
+- This is an early version. No new user has done the full setup yet, so tell me what breaks.
+- Something does not work? See [Help](docs/help.md).
 
-## Your data
-
-- Your settings and briefs stay in `~/.worklight-lite`. They are not part of this repository.
-- The page is a private artifact in your own claude.ai account. It holds work information, so think before you share it.
-- Worklight Lite only reads your tools. It writes the page, its ticks and its own files.
-
-## What has been tested
-
-- The page was built from the sample data and checked in a browser.
-- The author built a real brief with a personal version of the skill.
-- The setup page was filled in with sample data, and the copied answers were read back and saved.
-- The part that looks around and fills in the setup page was tried once with real accounts. The rest of the setup has not been tried by a new user yet.
-
-## Problems
-
-| Problem | What to do |
-|---|---|
-| You get no page link | Run `/status` and check that you use a claude.ai sign-in. Then run `/login`. |
-| Discord does not open | Type `/chrome` and choose **Reconnect extension**. Then restart Chrome and Claude Code. |
-| "These answers come from an older setup page" | Reload the setup page, check your answers and copy them again. |
-| Someone is missing from your team | Type `/worklight-lite setup` and add them. |
-| `data.json needs work` | Ask Claude to fix the listed fields and build again. |
-
-## License
-
-[MIT](LICENSE)
+[MIT license](LICENSE)

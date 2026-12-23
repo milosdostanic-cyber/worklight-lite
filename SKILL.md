@@ -43,7 +43,7 @@ Read only from the user's company accounts, as `onboarding.md`, step 2, explains
 | QA (`qa`) | Atlassian, Google Calendar, Discord | GitHub, Granola, Google Drive |
 | Team lead or engineering manager (`lead`) | Atlassian, Google Calendar, Discord, GitHub | Granola, Google Drive |
 
-Discord has no connector here. Read it in the user's own Chrome with Claude in Chrome, as `README.md`, section "Set up Discord", explains.
+Discord has no connector here. Read it in the user's own Chrome with Claude in Chrome, as `docs/help.md`, section "Set up Discord", explains.
 
 Before every **Build**, make one small read call to each required tool. If Atlassian or Google Calendar does not answer, name it, offer to connect it as in `onboarding.md`, step 9, and stop. If another source fails, build without it, list it on the page with `ok: false`, and say so in the reply.
 

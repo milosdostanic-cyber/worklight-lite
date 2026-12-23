@@ -161,7 +161,7 @@ Show the commands for the tools the user picked, and ask once which ones to run.
 | Figma | `claude plugin install figma@claude-plugins-official` |
 | Granola | `claude mcp add --transport http --scope user granola https://mcp.granola.ai/mcp` |
 | GitHub | The user runs `gh auth login` in their own terminal. |
-| Discord | Follow `README.md`, section "Set up Discord". The user installs the Chrome extension and signs in. |
+| Discord | Follow `docs/help.md`, section "Set up Discord". The user installs the Chrome extension and signs in. |
 
 Never add a second copy of a tool that is already there. For a tool that needs sign-in, run `claude mcp login <name>`, or ask the user to type `/mcp`. If a new tool does not load in this session, ask the user to restart Claude Code and type `/worklight-lite setup`. The page then opens with the saved answers.
 
