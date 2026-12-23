@@ -21,14 +21,16 @@
       "role": "engineering lead",
       "lead": true,
       "why": "Lead of APP in Jira",
-      "dm": ""
+      "dm": "",
+      "readDm": false
     },
     {
       "name": "Priya Shah",
       "role": "developer",
       "lead": false,
       "why": "Shares APP-214, invited to the daily",
-      "dm": ""
+      "dm": "",
+      "readDm": false
     }
   ],
   "repos": [

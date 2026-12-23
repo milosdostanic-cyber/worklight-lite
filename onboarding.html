@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Worklight Lite setup</title>
+<meta name="claude:search" content="The setup page of a personal daily work brief. The user checks who is in their team, who leads it, which chats and channels to follow and which projects to read, then copies the answers and pastes them into Claude. Dark theme, one large card at a time.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/*STYLE*/
+/* setup page: the rules above come from template.html, so both pages always look the same */
+.intro{display:flex;flex-direction:column;gap:6px;padding:18px 0 22px}.intro p{max-width:72ch;font-size:16px;line-height:25px;color:var(--mut);text-wrap:pretty}
+.how{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:24px}
+.how li{display:flex;gap:14px;padding:16px 18px;border:1px solid var(--line);border-radius:20px}
+.how i{flex:none;display:flex;align-items:center;justify-content:center;width:27px;height:27px;border:1px solid var(--edge);border-radius:14px;font-size:13px;font-style:normal;color:var(--mut)}
+.how .ok i{background:var(--good);border-color:var(--good);color:var(--dark)}.how .ok i svg{width:21px;height:21px}
+.how .now{border-color:var(--acc);background:var(--card)}.how .now i{background:var(--acc);border-color:var(--acc);color:var(--dark);font-weight:600}
+.how b{display:block;font-size:15px;line-height:24px;font-weight:600}.how span{display:block;font-size:13px;line-height:20px;color:var(--mut);text-wrap:pretty}
+.set .small .num{flex:none;display:flex;align-items:center;justify-content:center;width:27px;height:27px;border:1px solid var(--edge);border-radius:14px;font-size:13px;color:var(--mut)}
+.set .ready .small .num{background:var(--good);border-color:var(--good);color:var(--dark)}.set .num svg{width:21px;height:21px}
+.set .big{gap:26px}.fld{display:flex;flex-direction:column;gap:8px;min-width:0;margin:0;padding:0;border:0}.fld>b,.fld>legend{padding:0;font-size:14px;line-height:21px;font-weight:600;color:var(--ink2)}.fld>legend{margin-bottom:8px}.fld>small{font-size:13px;line-height:20px;color:var(--mut)}
+.two2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.set input[type=text],.set textarea,.cp textarea{width:100%;min-height:44px;padding:10px 16px;border:1px solid var(--edge);border-radius:16px;background:#0c1423;color:var(--ink);font:inherit;font-size:16px;line-height:22px}
+.set textarea{min-height:84px;resize:vertical}.set input::placeholder,.set textarea::placeholder{color:#7f8da6}
+.set input[type=text]:hover,.set textarea:hover{border-color:#60759a}
+.ch{display:flex;flex-wrap:wrap;gap:8px}
+.ch label{position:relative;display:inline-flex}.ch input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.ch span{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border:1px solid var(--edge);border-radius:22px;font-size:14px;line-height:20px;font-weight:500;color:var(--ink2);overflow-wrap:anywhere;transition:background-color .18s,border-color .18s,color .18s}
+.ch input:hover+span{border-color:#60759a;color:var(--ink)}.ch input:checked+span{border-color:var(--acc);background:#282b4d;color:var(--ink)}.ch input:focus-visible+span{outline:2px solid #73b7ff;outline-offset:2px}
+.ch svg{display:none;width:16px;height:16px;color:var(--link)}.ch input:checked+span svg{display:block}
+.ppl{display:flex;flex-direction:column}.ppl li{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px 0;border-top:1px solid var(--line)}.ppl li:first-child{border-top:0;padding-top:0}
+.ppl .chk{flex:1 1 280px;min-width:0;gap:14px}.ppl .chk b{display:block;font-size:16px;line-height:24px;font-weight:500}.ppl .chk small{display:block;font-size:13px;line-height:20px;color:var(--mut);text-wrap:pretty}
+.ppl .ch span{min-height:38px;padding:6px 14px;font-size:13px}.ppl li.off .ch{visibility:hidden}.ppl li.off b{color:var(--mut)}
+.add{display:flex;flex-wrap:wrap;gap:8px}.add input{flex:1 1 180px;width:auto!important}
+.sum{display:flex;flex-direction:column;gap:9px;margin-bottom:16px}.sum li{display:flex;gap:10px;font-size:13px;line-height:20px;color:var(--ink2)}.sum svg{width:18px;height:18px;margin-top:1px;color:var(--good)}.sum .no svg{color:var(--warn)}.sum button{text-align:left;color:var(--warn);text-decoration:underline;text-underline-offset:3px}
+.rail .cta{width:100%}.rail .note{margin-top:10px;font-size:13px;line-height:19px;color:var(--mut);text-wrap:pretty}
+.cp{width:min(640px,calc(100% - 32px));max-height:calc(100% - 48px);overflow-y:auto;border:1px solid #2e3e5c;border-radius:28px;background:#142036}
+.cp textarea{height:120px;font:13px/20px ui-monospace,Menlo,monospace}.cp .steps span{font-size:16px;line-height:24px}.cp kbd{padding:2px 7px;border:1px solid var(--edge);border-radius:7px;background:var(--soft);font:inherit;font-size:14px}
+@media (max-width:1000px){.how{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.set .small{flex-wrap:nowrap}.set .small .tt{flex:1 1 0}.how,.two2{grid-template-columns:minmax(0,1fr)}.how li{padding:12px 16px}.ppl li.off .ch{display:none}.add .b{flex:1 1 100%}}
+</style>
+</head>
+<body>
+<div class="stick" id="stick"><div class="wrap"><header class="top"><!--LOGO--><div class="hr"><span class="saved" id="saved" role="status"></span></div></header></div></div>
+<div class="wrap page">
+<div class="intro"><h1 id="hello">Set up Worklight Lite</h1><p>Claude looked up your team, projects and channels. Check what it found, change what is wrong, and send your answers back to the chat. It takes a few minutes, and you do it once.</p></div>
+<ol class="how" id="how" aria-label="How the setup works"></ol>
+<div class="cols"><div class="main"><div class="stack set" id="cards"></div></div>
+<aside class="rail"><section class="rb"><h2 class="h3">Your answers</h2><ul class="sum" id="sum"></ul><button class="b cta" id="copy"></button><p class="note">Then paste them into the Claude chat where you started the setup.</p></section>
+<section class="rb"><h2 class="h3">What Claude reads</h2><p class="src">Only the people, channels and projects you pick here. It never writes or sends a message for you. This page is private, and nothing leaves it until you copy your answers.</p></section></aside></div>
+</div>
+<dialog class="cp" id="done" aria-labelledby="doneh"><div class="xi"><div class="xt"><span id="doneq"></span><h2 id="doneh" tabindex="-1"></h2><button class="x" id="donex" aria-label="Close"></button></div><div class="xp"><ol class="steps" id="todo"></ol><details id="raw"><summary>See the copied text</summary><p><textarea id="rawt" readonly aria-label="Your answers as text"></textarea></p></details></div></div></dialog>
+<div class="toast" id="toast" role="status"></div>
+<script>/*SETUP*/</script>
+<script>
+{
+const D=SETUP,$=i=>document.getElementById(i);
+const e=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const S=(d,s=18,w=1.8)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const I={ok:S('<circle cx="12" cy="12" r="8.5"/><path d="m8.3 12.4 2.5 2.5 5-5.3"/>'),warn:S('<path d="M12 4 21 19.5H3zM12 10v4M12 16.8v.1"/>'),up:S('<path d="m7 10 5 5 5-5"/>',18,2),x:S('<path d="m6 6 12 12M18 6 6 18"/>',20),check:S('<path d="m5.5 12.5 4 4 9-9.5"/>',16,2.2),
+copy:S('<rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 5.5a2 2 0 0 0-2-1h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 1 2"/>',16),
+tick:'<svg width="24" height="24" viewBox="0 0 22 22" fill="none" stroke="#0d1424" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 11.5 3.3 3.3L16 8"/></svg>'};
+const KEY='worklight-lite-setup-'+D.setup;
+const mem={get:()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(_){return null}},set:v=>{try{localStorage.setItem(KEY,JSON.stringify(v));return true}catch(_){return false}}};
+const ROLES=[['designer','Product designer'],['pm','Product manager'],['developer','Developer'],['qa','QA'],['lead','Team lead']];
+const NOTES=[['granola','Granola'],['drive','Google Drive (Gemini notes)'],['','None']];
+const WHO=[['developer','Developers'],['designer','Designers'],['both','Both']];
+// The state holds only answers. Links and names of what Claude found stay in SETUP, so the copied text is short.
+const start=()=>({name:D.name||'',role:D.role||'',project:D.project||'Hydra',
+ jira:D.jira.filter(x=>x.picked).map(x=>x.key),confluence:D.confluence.filter(x=>x.picked).map(x=>x.key),
+ team:Object.fromEntries(D.team.map(p=>[p.id,{on:!!p.picked,lead:!!p.lead,dm:!!p.dm}])),added:[],
+ channels:D.channels.filter(c=>c.picked).map(c=>c.id),more:'',
+ notes:D.notes||'',figma:(D.figma||[]).join('\n'),repos:Object.fromEntries(D.repos.map(r=>[r.id,{on:!!r.picked,who:r.who||'developer'}])),repoMore:'',
+ workDir:D.workDir||'',desktop:!!D.desktop,open:'you',seen:[],copied:false});
+let A=start();
+const boot=hot=>{
+const kept=(hot&&hot.setup===D.setup&&hot.A)||mem.get();if(kept)A={...A,...kept,team:{...A.team,...kept.team},repos:{...A.repos,...kept.repos}};
+const chip=(type,name,value,label,on,extra='')=>`<label><input type="${type}" name="${e(name)}" value="${e(value)}"${on?' checked':''}${extra}><span>${I.check}${e(label)}</span></label>`;
+const none=t=>`<small>${t}</small>`;
+const person=(p,s,add)=>`<li class="${s.on?'':'off'}" data-p="${e(p.id)}"><label class="chk"><input type="checkbox" data-f="on"${s.on?' checked':''}>${I.tick}<span><b>${e(p.name)}</b><small>${e([p.role,p.why].filter(Boolean).join('. '))}</small></span></label><div class="ch">${chip('checkbox','lead-'+p.id,'lead','Team lead',s.lead,' data-f="lead"')}${chip('checkbox','dm-'+p.id,'dm','Read our direct messages',s.dm,' data-f="dm"')}</div></li>`;
+const people=()=>D.team.map(p=>person(p,A.team[p.id])).join('')+A.added.map((p,i)=>person({id:'+'+i,name:p.name,role:p.role,why:'Added by you'},p,true)).join('');
+const groups=[...new Set(D.channels.map(c=>c.group||'Channels'))];
+const teamOn=()=>[...D.team.filter(p=>A.team[p.id].on).map(p=>({...p,...A.team[p.id]})),...A.added.filter(p=>p.on)];
+const n=(k,one,many)=>k+' '+(k===1?one:many||one+'s');
+const names=a=>a.slice(0,3).join(', ')+(a.length>3?' and '+(a.length-3)+' more':'');
+const CARDS=[
+{id:'you',title:'You',lede:'Your role decides which tools are needed and what Claude looks for first.',
+ ok:()=>A.name.trim()&&A.role,miss:'Add your name and role',sum:()=>A.name.trim()&&A.role?`${A.name.trim()}, ${ROLES.find(r=>r[0]===A.role)[1].toLowerCase()}`:'Name and role',
+ body:()=>`<div class="two2"><label class="fld"><b>First and last name</b><input type="text" id="f-name" data-k="name" autocomplete="name" value="${e(A.name)}"></label><label class="fld"><b>Project</b><input type="text" id="f-project" data-k="project" value="${e(A.project)}"></label></div><fieldset class="fld"><legend>Your role</legend><div class="ch">${ROLES.map(([v,l])=>chip('radio','role',v,l,A.role===v)).join('')}</div></fieldset>`},
+{id:'team',title:'Your team and team leads',lede:'Untick anyone who does not work with you. Mark who leads. Then choose whose one‑to‑one messages with you Claude can read, to find requests, promises and answers.',
+ ok:()=>teamOn().length,miss:'Pick at least one person',warn:()=>teamOn().length&&!teamOn().some(p=>p.lead)?'No team lead marked':'',
+ sum:()=>{const t=teamOn();return t.length?`${n(t.length,'person','people')}, ${n(t.filter(p=>p.lead).length,'lead')}, ${n(t.filter(p=>p.dm).length,'direct message')}`:'Nobody picked yet'},
+ body:()=>`<ul class="ppl" id="ppl">${people()}</ul><div class="fld"><b>Someone is missing?</b><div class="add"><input type="text" id="f-pn" aria-label="First and last name" placeholder="First and last name"><input type="text" id="f-pr" aria-label="Role" placeholder="Role"><button class="b" id="addp">Add person</button></div></div>`},
+{id:'channels',title:'Discord channels',lede:'Pick the channels Claude should follow for this project. A channel you do not pick is never opened.',
+ ok:()=>A.channels.length||A.more.trim(),miss:'Pick at least one channel',sum:()=>{const c=D.channels.filter(x=>A.channels.includes(x.id)).map(x=>'#'+x.name).concat(A.more.split(/[,\n]/).map(x=>x.trim()).filter(Boolean));return c.length?names(c):'No channel picked yet'},
+ body:()=>(groups.length?groups.map(g=>`<fieldset class="fld"><legend>${e(g)}</legend><div class="ch">${D.channels.filter(c=>(c.group||'Channels')===g).map(c=>chip('checkbox','channels',c.id,'#'+c.name,A.channels.includes(c.id))).join('')}</div></fieldset>`).join(''):none('Claude could not read the list of channels. Type the names below.'))+`<label class="fld"><b>Other channels</b><input type="text" id="f-more" data-k="more" placeholder="For example: design, ai-research" value="${e(A.more)}"><small>Separate the names with commas.</small></label>`},
+{id:'projects',title:'Jira and Confluence',lede:'Claude reads tickets and pages only from what you pick here.',
+ ok:()=>A.jira.length,miss:'Pick at least one Jira project',sum:()=>A.jira.length||A.confluence.length?names([...A.jira,...A.confluence.map(k=>k+' (Confluence)')]):'No project picked yet',
+ body:()=>`<fieldset class="fld"><legend>Jira projects</legend>${D.jira.length?`<div class="ch">${D.jira.map(x=>chip('checkbox','jira',x.key,x.key+' · '+x.name,A.jira.includes(x.key))).join('')}</div>`:none('Claude found no Jira project. Ask it in the chat to look again.')}</fieldset><fieldset class="fld"><legend>Confluence spaces</legend>${D.confluence.length?`<div class="ch">${D.confluence.map(x=>chip('checkbox','confluence',x.key,x.name,A.confluence.includes(x.key))).join('')}</div>`:none('Claude found no Confluence space.')}</fieldset>`},
+{id:'more',title:'Notes, Figma and code',lede:'All of this is optional. You can add it later with /worklight-lite setup.',
+ ok:()=>true,sum:()=>[A.notes?NOTES.find(x=>x[0]===A.notes)[1].split(' (')[0]:'',A.figma.trim()?n(A.figma.trim().split(/\s+/).length,'Figma file'):'',Object.values(A.repos).some(r=>r.on)||A.repoMore.trim()?'repositories':''].filter(Boolean).join(', ')||'Optional',
+ body:()=>`<fieldset class="fld"><legend>Where are your meeting notes?</legend><div class="ch">${NOTES.map(([v,l])=>chip('radio','notes',v,l,A.notes===v)).join('')}</div></fieldset><label class="fld"><b>Figma files to follow</b><textarea id="f-figma" data-k="figma" placeholder="One link per line">${e(A.figma)}</textarea></label><div class="fld"><b>Repositories you work on, and who changes them</b>${D.repos.length?`<ul class="ppl">${D.repos.map(r=>`<li class="${A.repos[r.id].on?'':'off'}" data-r="${e(r.id)}"><label class="chk"><input type="checkbox" data-f="on"${A.repos[r.id].on?' checked':''}>${I.tick}<span><b>${e(r.name)}</b><small>${e(r.url||r.path||'')}</small></span></label><div class="ch">${WHO.map(([v,l])=>chip('radio','who-'+r.id,v,l,A.repos[r.id].who===v,' data-f="who"')).join('')}</div></li>`).join('')}</ul>`:''}<input type="text" id="f-repo" data-k="repoMore" aria-label="Other repositories" placeholder="Other GitHub links, separated by commas" value="${e(A.repoMore)}"></div>`},
+{id:'mac',title:'Your computer',lede:'The last step. Both fields can stay as they are.',ok:()=>true,sum:()=>(A.workDir.trim()||'No work folder')+(A.desktop?', desktop buttons on':''),
+ body:()=>`<label class="fld"><b>Folder where you work</b><input type="text" id="f-dir" data-k="workDir" placeholder="~/code/my-project" value="${e(A.workDir)}"><small>Claude starts work on a card in this folder.</small></label><fieldset class="fld"><legend>Desktop buttons (macOS only)</legend><div class="ch">${chip('radio','desktop','no','Off, buttons copy a command',!A.desktop)}${chip('radio','desktop','yes','On',A.desktop)}</div><small>When this is on, the installed page can open Terminal and run Claude Code on this Mac. Leave it off if you are not sure.</small></fieldset>`}];
+const card=c=>CARDS.find(x=>x.id===c);
+$('cards').innerHTML=CARDS.map((c,i)=>`<article class="cd" id="c-${c.id}" tabindex="-1"><div class="big"><div class="hd"><h2>${c.title}</h2><p>${c.lede}</p></div>${c.body()}<div class="acts">${i<CARDS.length-1?`<button class="b" data-next="${CARDS[i+1].id}">Next: ${CARDS[i+1].title}</button>`:`<button class="b cta" data-copy>${I.copy}<span>Copy my answers</span></button>`}</div></div><button class="small" data-open="${c.id}" aria-expanded="false"><span class="num"></span><span class="tt"><b>${c.title}</b><span class="one" data-sum></span></span><span class="chev">${I.up}</span></button></article>`).join('');
+$('copy').innerHTML=I.copy+'<span>Copy my answers</span>';$('donex').innerHTML=I.x;$('doneq').innerHTML=I.ok;
+const first=(D.name||'').split(' ')[0];if(first)$('hello').textContent=`Hi ${first}, set up Worklight Lite`;
+const how=()=>{const at=A.copied?3:2;$('how').innerHTML=[['Claude looked around','It checked your tools and found your team, projects and channels.'],['You check and fill in','Go through the six cards on this page.'],['Copy and paste back','Press Copy my answers and paste them into the Claude chat.'],['Claude tests and saves','It opens each source once, then tells you how to make your first brief.']].map(([b,t],i)=>`<li class="${i+1<at?'ok':i+1===at?'now':''}"${i+1===at?' aria-current="step"':''}><i>${i+1<at?I.tick:i+1}</i><div><b>${b}</b><span>${t}</span></div></li>`).join('')};
+let tt;const toast=(m,d,tone)=>{const el=$('toast');el.className='toast '+tone;el.innerHTML=(tone==='ok'?I.ok:I.warn)+`<div class="tx"><b>${e(m)}</b><span>${e(d)}</span></div>`;void el.offsetWidth;el.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),5000)};
+const sync=()=>{CARDS.forEach((c,i)=>{const el=$('c-'+c.id),ok=!!c.ok()&&A.seen.includes(c.id);el.classList.toggle('ready',ok);el.querySelector('.num').innerHTML=ok?I.tick:i+1;el.querySelector('[data-sum]').textContent=c.sum()});
+ $('sum').innerHTML=CARDS.map(c=>{const w=c.ok()?(c.warn&&c.warn())||'':c.miss;return `<li class="${w?'no':''}">${w?I.warn:I.ok}${w?`<button data-open="${c.id}">${e(w)}</button>`:`<span>${e(c.sum())}</span>`}</li>`}).join('');how();
+ $('saved').textContent=mem.set(A)?'Your answers are kept in this browser':''};
+// A card gets its tick when the user has opened it and it is complete.
+const open=(id,quiet)=>{A.open=id;if(!A.seen.includes(id))A.seen.push(id);sync();CARDS.forEach(c=>{const el=$('c-'+c.id),on=c.id===id;el.classList.toggle('on',on);el.classList.toggle('in',on&&!quiet);el.querySelector('[data-open]').setAttribute('aria-expanded',on)});
+ if(!quiet){const el=$('c-'+id),y=el.getBoundingClientRect().top-$('stick').offsetHeight-16;scrollBy({top:y,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});el.focus({preventScroll:true})}};
+const text=()=>{const list=s=>s.split(/[,\n]/).map(x=>x.trim().replace(/^#/,'')).filter(Boolean);
+ return '/worklight-lite answers '+JSON.stringify({setup:D.setup,name:A.name.trim(),role:A.role,project:A.project.trim(),jira:A.jira,confluence:A.confluence,
+  team:D.team.filter(p=>A.team[p.id].on).map(p=>({id:p.id,lead:A.team[p.id].lead,dm:A.team[p.id].dm})),addedPeople:A.added.filter(p=>p.on).map(({name,role,lead,dm})=>({name,role,lead,dm})),
+  channels:A.channels,otherChannels:list(A.more),notes:A.notes,figma:A.figma.split(/\s+/).filter(Boolean),
+  repos:D.repos.filter(r=>A.repos[r.id].on).map(r=>({id:r.id,who:A.repos[r.id].who})),otherRepos:list(A.repoMore),workDir:A.workDir.trim(),desktop:A.desktop})};
+const copy=async()=>{const bad=CARDS.find(c=>!c.ok());if(bad){open(bad.id);toast(bad.miss,'Then copy your answers again.','bad');return}
+ const skip=CARDS.find(c=>!A.seen.includes(c.id)&&['team','channels'].includes(c.id));if(skip){open(skip.id);toast('Check this card first','It decides which messages Claude can read.','bad');return}
+ const t=text();let ok=true;try{await navigator.clipboard.writeText(t)}catch(_){ok=false}
+ const mac=/Mac|iPhone|iPad/.test(navigator.platform||'');$('rawt').value=t;$('raw').open=!ok;$('doneh').textContent=ok?'Your answers are copied':'Copy the text below';
+ $('todo').innerHTML=[...(ok?[]:['Your browser blocked the copy button. Select the text below and copy it.']),'Go back to the Claude chat where you started the setup.',`Paste your answers with <kbd>${mac?'Cmd':'Ctrl'}</kbd> + <kbd>V</kbd> and press <kbd>Enter</kbd>.`,'Claude tests your sources, saves everything and tells you how to make your first brief.'].map((x,i)=>`<li><i>${i+1}</i><span>${x}</span></li>`).join('');
+ A.copied=ok;sync();$('done').showModal();$('doneh').focus({preventScroll:true});if(!ok){$('rawt').focus();$('rawt').select()}};
+document.addEventListener('click',ev=>{const f=s=>ev.target.closest(s);let b;
+ if(b=f('[data-open]')){open(b.dataset.open);return}if(b=f('[data-next]')){open(b.dataset.next);return}if(f('#copy,[data-copy]')){copy();return}
+ if(f('#donex')||ev.target===$('done')){$('done').close();return}
+ if(f('#addp')){const nm=$('f-pn').value.trim();if(!nm){$('f-pn').focus();toast('Add a name first','Use the first and last name.','bad');return}A.added.push({name:nm,role:$('f-pr').value.trim(),lead:false,dm:true,on:true});$('f-pn').value=$('f-pr').value='';$('ppl').innerHTML=people();change();$('f-pn').focus()}});
+const change=()=>{A.copied=false;sync()};
+document.addEventListener('input',ev=>{const k=ev.target.dataset&&ev.target.dataset.k;if(k){A[k]=ev.target.value;change()}});
+document.addEventListener('change',ev=>{const t=ev.target,li=t.closest('[data-p],[data-r]'),fl=t.dataset.f;
+ if(li&&fl){const s=li.dataset.r?A.repos[li.dataset.r]:li.dataset.p[0]==='+'?A.added[+li.dataset.p.slice(1)]:A.team[li.dataset.p];if(fl==='who')s.who=t.value;else s[fl]=t.checked;if(fl==='on')li.classList.toggle('off',!t.checked);change();return}
+ if(['jira','confluence','channels'].includes(t.name)){A[t.name]=t.checked?[...A[t.name],t.value]:A[t.name].filter(x=>x!==t.value);change()}
+ else if(t.name==='role'||t.name==='notes'){A[t.name]=t.value;change()}else if(t.name==='desktop'){A.desktop=t.value==='yes';change()}});
+document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&(ev.target.id==='f-pn'||ev.target.id==='f-pr')){ev.preventDefault();$('addp').click()}});
+document.addEventListener('pointermove',ev=>{const c=ev.target.closest&&ev.target.closest('.cd');if(!c)return;const r=c.getBoundingClientRect();c.style.setProperty('--x',ev.clientX-r.left+'px');c.style.setProperty('--y',ev.clientY-r.top+'px')});
+document.documentElement.style.setProperty('--stick',$('stick').offsetHeight+'px');
+open(card(A.open)?A.open:'you',true)};
+const hot=window.claude&&window.claude.hot;try{hot&&hot.snapshot(()=>({setup:D.setup,A}))}catch(_){}
+hot&&hot.ready?hot.ready(d=>boot(d)):boot(hot&&hot.data);
+}
+</script>
+</body>
+</html>

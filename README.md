@@ -25,23 +25,26 @@ It is the short version of Worklight. It has no strategy page and no standup tex
    /worklight-lite
    ```
 
-The first time, it runs the onboarding. When that ends, it tells you how to make your brief.
+The first time, it runs the setup. When that ends, it tells you how to make your brief.
 
-To only look around first, type `/worklight-lite demo`. It shows the page with made-up data and needs no tools.
+To only look around first, type `/worklight-lite demo`, or `/worklight-lite demo setup` for the setup page. Both use made-up data and need no tools.
 
-## What the onboarding does
+## How the setup works
 
-It runs once, and you confirm everything before it is saved.
+You do it once. It takes a few minutes.
 
-1. **You.** It takes your first and last name from your work account and asks for your role.
-2. **Tools.** It checks what is connected and helps you connect the rest.
-3. **Project.** It finds the Jira projects and the Confluence space. The default project is Hydra.
-4. **Team and team leads.** It looks at the project's meetings, Jira tickets, Confluence pages and Discord roles to find who works with you and who leads. You correct the list.
-5. **Direct messages.** You choose whose one-to-one Discord messages with you it can read.
-6. **Channels.** You choose the Discord channels to follow, such as general, product support, QA, backend, frontend, AI research or design. The list comes from your server.
-7. **How to run it.** It shows the commands.
+1. **Claude checks your tools** and helps you connect what is missing. You sign in yourself.
+2. **Claude looks around.** From your first and last name it finds who works with you on the project and who the team leads are. It uses the project's meetings, Jira tickets, Confluence pages and Discord roles. It also lists your projects and the Discord channels. The default project is Hydra.
+3. **You check it on the setup page.** Claude gives you a link to a private page with six cards:
+   - you and your role
+   - your team, the team leads, and whose one-to-one messages with you Claude can read
+   - the Discord channels to follow, such as general, product support, QA, backend, frontend, AI research or design
+   - Jira projects and Confluence spaces
+   - meeting notes, Figma files and repositories
+   - your work folder
+4. **You press Copy my answers and paste them into the Claude chat.** Claude tests each source, saves your answers and shows you the commands.
 
-To change something later, type `/worklight-lite setup`.
+To change something later, type `/worklight-lite setup`. The page opens with your saved answers.
 
 ## Before you start
 
@@ -126,7 +129,7 @@ Good to know:
 | `/worklight-lite check <id>` | Checks your tools to see if the card is done |
 | `/worklight-lite done <id>` | Reports finished work, so the open page updates |
 | `/worklight-lite setup` | Changes your team, channels or tools |
-| `/worklight-lite demo` | Shows the page with made-up data |
+| `/worklight-lite demo` | Shows the page with made-up data. Add `setup` to see the setup page |
 
 The buttons on the page copy these commands. Paste them into Claude Code.
 
@@ -142,7 +145,8 @@ To build it every morning, ask in the Claude desktop app: "Run /worklight-lite e
 
 - The page was built from the sample data and checked in a browser.
 - The author built a real brief with a personal version of the skill.
-- The onboarding has not been tried by a new user yet.
+- The setup page was filled in with sample data, and the copied answers were read back and saved.
+- The full setup with real accounts has not been tried by a new user yet.
 
 ## Problems
 
@@ -150,6 +154,7 @@ To build it every morning, ask in the Claude desktop app: "Run /worklight-lite e
 |---|---|
 | You get no page link | Run `/status` and check that you use a claude.ai sign-in. Then run `/login`. |
 | Discord does not open | Type `/chrome` and choose **Reconnect extension**. Then restart Chrome and Claude Code. |
+| "These answers come from an older setup page" | Reload the setup page, check your answers and copy them again. |
 | Someone is missing from your team | Type `/worklight-lite setup` and add them. |
 | `data.json needs work` | Ask Claude to fix the listed fields and build again. |
 
