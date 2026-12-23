@@ -47,9 +47,9 @@ The setup does this with you. Use these steps only if you want to do it yourself
 
 | Your role | Required | Recommended |
 |---|---|---|
+| Developer | Atlassian, Google Calendar, Discord, GitHub | Granola, Google Drive, Figma |
 | Product designer | Atlassian (Jira and Confluence), Google Calendar, Discord, Figma | Granola, Google Drive |
 | Product manager | Atlassian, Google Calendar, Discord | Granola, Google Drive, Figma |
-| Developer | Atlassian, Google Calendar, Discord, GitHub | Granola, Google Drive, Figma |
 | QA | Atlassian, Google Calendar, Discord | GitHub, Granola, Google Drive |
 | Team lead | Atlassian, Google Calendar, Discord, GitHub | Granola, Google Drive |
 

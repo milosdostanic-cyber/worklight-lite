@@ -1,6 +1,6 @@
 {
  "name": "Sam Rivera",
- "role": "designer",
+ "role": "developer",
  "project": "Hydra",
  "companyDomain": "example.com",
  "personalTools": [],
@@ -31,8 +31,7 @@
   {
    "id": "figma",
    "name": "Figma",
-   "ok": true,
-   "account": "sam@example.com"
+   "ok": false
   },
   {
    "id": "granola",
@@ -53,7 +52,9 @@
   {
    "id": "github",
    "name": "GitHub",
-   "ok": false
+   "ok": true,
+   "account": "sam-rivera",
+   "note": "Only the repositories of example"
   }
  ],
  "jira": [
@@ -142,13 +143,13 @@
    "name": "backend",
    "url": "https://discord.com/channels/100/204",
    "group": "Build",
-   "picked": false
+   "picked": true
   },
   {
    "name": "frontend",
    "url": "https://discord.com/channels/100/205",
    "group": "Build",
-   "picked": false
+   "picked": true
   },
   {
    "name": "qa",
@@ -160,7 +161,7 @@
    "name": "design",
    "url": "https://discord.com/channels/100/207",
    "group": "Product and design",
-   "picked": true
+   "picked": false
   },
   {
    "name": "ai-research",
@@ -173,12 +174,15 @@
   {
    "name": "app",
    "url": "https://github.com/example/app",
-   "picked": false
+   "picked": true,
+   "who": [
+    "developer"
+   ]
   },
   {
    "name": "prototype",
    "url": "https://github.com/example/prototype",
-   "picked": true,
+   "picked": false,
    "who": [
     "designer"
    ]

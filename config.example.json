@@ -1,7 +1,7 @@
 {
   "setupDone": true,
   "name": "Sam Rivera",
-  "role": "designer",
+  "role": "developer",
   "companyDomain": "example.com",
   "personalTools": [],
   "project": "Hydra",
@@ -9,9 +9,9 @@
     "atlassian",
     "calendar",
     "discord",
-    "figma"
+    "github"
   ],
-  "workDir": "~/code/my-project",
+  "workDir": "~/code/app",
   "homeDir": "~/.worklight-lite",
   "claudePath": "~/.local/bin/claude",
   "desktopButtons": false,
