@@ -10,14 +10,15 @@
  "figma": [],
  "tools": [
   {
-   "id": "atlassian",
-   "name": "Jira and Confluence",
+   "id": "github",
+   "name": "GitHub",
    "ok": true,
-   "account": "sam@example.com"
+   "account": "sam-rivera",
+   "note": "Only the repositories of example"
   },
   {
-   "id": "calendar",
-   "name": "Google Calendar",
+   "id": "atlassian",
+   "name": "Jira and Confluence",
    "ok": true,
    "account": "sam@example.com"
   },
@@ -29,9 +30,10 @@
    "note": "Read in your Chrome"
   },
   {
-   "id": "figma",
-   "name": "Figma",
-   "ok": false
+   "id": "calendar",
+   "name": "Google Calendar",
+   "ok": true,
+   "account": "sam@example.com"
   },
   {
    "id": "granola",
@@ -50,11 +52,9 @@
    "notesPicked": true
   },
   {
-   "id": "github",
-   "name": "GitHub",
-   "ok": true,
-   "account": "sam-rivera",
-   "note": "Only the repositories of example"
+   "id": "figma",
+   "name": "Figma",
+   "ok": false
   }
  ],
  "jira": [

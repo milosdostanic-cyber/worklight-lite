@@ -1,107 +1,102 @@
-# worklight-lite
+# Worklight Lite
 
-A [Claude Code](https://code.claude.com/docs/en/overview) skill that turns GitHub, Jira, Discord, your calendar and meeting notes into one ordered list of work for today.
+**Your reviews, failing checks and tickets for today, on one private page.**
 
-Python 3 standard library only. No server, no bot, no API key.
+Worklight Lite is a [Claude Code](https://code.claude.com/docs/en/overview) skill. It reads GitHub, Jira, your calendar, meeting notes and Discord, then puts your work in order:
 
-## Install
+- pull requests that wait for your review, and who they block
+- failing checks on your own pull requests
+- bugs and tickets assigned to you
+- what people asked you for in Discord or in a meeting
+- decisions that change what you build
+
+![The daily brief, with made-up data](docs/dev-brief.png)
+
+## Quick start
+
+![Do these once: install, start the setup, check the page. Do this every day: get your brief.](docs/dev-steps.png)
+
+You need Claude Code with a paid claude.ai plan, Python 3, Git, Jira, Google Calendar and GitHub. For Discord you also need [Chrome with the Claude extension](docs/help.md#set-up-discord).
+
+**1. Install**
 
 ```bash
 git clone https://github.com/milosdostanic-cyber/worklight-lite.git ~/.claude/skills/worklight-lite
-gh auth login     # skip if you are signed in
-claude --chrome   # --chrome is only for Discord
 ```
 
-Needs Claude Code on a paid claude.ai plan, Python 3, Git, `gh`, Jira and Google Calendar.
+**2. Start the setup**
 
-## First run
+```bash
+gh auth login      # skip this if you are signed in
+claude --chrome
+```
+
+Then, in Claude Code:
 
 ```text
-> /worklight-lite                  first run starts the setup
-  finds your connected tools, repos, team and channels
-  → link to a setup page, already filled in
-
-  fix what is wrong, press "Copy my answers", paste:
-
-> /worklight-lite answers {...}
-  tests each source, writes ~/.worklight-lite/config.json
-
-> /worklight-lite                  every morning
-  → link to your page, always the same one
+/worklight-lite
 ```
 
-To try it with made-up data and no setup, run `/worklight-lite demo`.
+Claude reads the tools you have connected and finds your repositories, projects, team and channels. If a tool is missing, it helps you [connect it](docs/help.md#connect-your-tools).
+
+**3. Check the page**
+
+Claude gives you a link to a setup page. Fix what is wrong, press **Copy my answers**, and paste them into the same chat.
+
+![The setup page, with made-up data](docs/dev-setup.png)
+
+**4. Get your brief**
+
+Run `/worklight-lite` again, every morning. The link to your page does not change.
+
+**Only want to look?** Run `/worklight-lite demo`. It uses made-up data and needs no work tools.
 
 ## Commands
 
 | Command | What it does |
 |---|---|
-| `/worklight-lite` | Build today's brief |
-| `/worklight-lite list` | List today's tasks and ids |
-| `/worklight-lite start <id>` | Read the ticket and links, ask you a few questions, show a plan, do the work |
-| `/worklight-lite check <id>` | Look for proof in the ticket, pull request and messages that the task is done |
-| `/worklight-lite done <id>` | Mark it done on the open page |
-| `/worklight-lite setup` | Change team, channels, repos or tools |
+| `/worklight-lite` | Builds today's brief |
+| `/worklight-lite list` | Lists today's tasks and their ids |
+| `/worklight-lite start <id>` | Reads the ticket and its links, asks you a few questions, shows a plan, then does the work |
+| `/worklight-lite check <id>` | Checks the ticket, the pull request and messages to see if the task is done |
+| `/worklight-lite done <id>` | Reports finished work, so the open page updates |
+| `/worklight-lite setup` | Changes your team, channels, repositories or tools |
 
-## What it reads
-
-| Source | Access | Takes |
-|---|---|---|
-| GitHub | `gh` | Review requests, your open pull requests, failing checks |
-| Jira, Confluence | MCP | Your open issues, mentions, new comments, changed pages |
-| Google Calendar | claude.ai connector | Meetings, who is away |
-| Discord | Your own Chrome session | Requests, answers and decisions, only in chats you pick |
-| Granola, Google Drive | MCP or connector, optional | Decisions and tasks from meeting notes |
-
-Someone blocked by you comes first, then deadlines, then requests with a date. The full rules are in [`brief-prompt.md`](brief-prompt.md).
+The buttons on the page copy these commands for you.
 
 ## How it works
 
-```text
-sources ──▶ Claude ──▶ data.json ──▶ build.py ──▶ one HTML file ──▶ private claude.ai page
-```
+Claude reads your tools and writes `data.json`. Then `build.py` makes one HTML page, and Claude uploads it as a private page to your claude.ai account.
 
-```text
-SKILL.md              what each command does
-brief-prompt.md       what to read, how to order it, the data.json format
-onboarding.md         the setup, step by step
-build.py              data.json + template.html → page, stops on bad data
-card.py               prints the record that ticks a card or a step
-onboard.py            makes the setup page, checks and saves the answers
-template.html         the page: HTML, CSS and JS in one file
-sample/               made-up data for the demo
+There is no server and nothing to install with pip or npm. The scripts use only the Python standard library.
 
-~/.worklight-lite/    your config.json, data.json and built pages, never in the repo
-```
+| To change | Edit |
+|---|---|
+| What goes into the brief, and in which order | `brief-prompt.md` |
+| What each command does | `SKILL.md` |
+| How the page looks | `template.html` |
+| Your own team, channels and repositories | `~/.worklight-lite/config.json`, or run `setup` |
 
-<details>
-<summary>What the page looks like</summary>
-
-![The daily brief, with made-up data](docs/brief.png)
-
-</details>
-
-## Change it
-
-Build the page from sample data, without your tools or Claude:
+To test a change to the page without your work tools:
 
 ```bash
 cd ~/.claude/skills/worklight-lite
-python3 build.py --data sample/data.json --config config.example.json --home /tmp/wl
-open /tmp/wl/out/worklight-lite.html
+python3 build.py --data sample/data.json --config config.example.json --home /tmp/worklight-demo
+open /tmp/worklight-demo/out/worklight-lite.html
 ```
 
-Update with `git -C ~/.claude/skills/worklight-lite pull`. Issues and pull requests are welcome.
+To update the skill, run `git -C ~/.claude/skills/worklight-lite pull`.
 
-## Privacy
+## Your data
 
-- Building the brief is read-only. It never comments, pushes or sends a message.
-- `start` can change code, but only after you answer its questions. It asks before it posts anything.
-- Links in the setup come from your own computer, never from the pasted text.
-- The page is private in your claude.ai account until you share it.
+- Making the brief only reads your tools. It never comments, pushes or sends a message.
+- Claude opens only the Discord chats and channels you pick.
+- Your settings and briefs are in `~/.worklight-lite`, not in this repository. The page is private in your claude.ai account.
 
-## Status
+## Good to know
 
-Early version. No new user has done the full setup yet, so please [open an issue](https://github.com/milosdostanic-cyber/worklight-lite/issues) if it breaks. For connecting tools, Discord and known problems, see [docs/help.md](docs/help.md).
+- This is an early version. No new user has done the full setup yet, so please [open an issue](https://github.com/milosdostanic-cyber/worklight-lite/issues) if something breaks.
+- It also works for designers, product managers, QA and team leads. You pick your role in the setup.
+- If something does not work, see [Help](docs/help.md).
 
-[MIT](LICENSE)
+[MIT license](LICENSE)
