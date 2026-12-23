@@ -1,0 +1,206 @@
+{
+ "dateLabel": "Thursday, 15 January",
+ "dateShort": "Thu 15 Jan",
+ "iso": "2026-01-15",
+ "summary": "Demo data. Pick the date picker option, then answer the comment on the empty state.",
+ "meetings": [
+  {
+   "time": "10:00",
+   "end": "10:15",
+   "title": "Daily standup",
+   "note": "15 minutes"
+  }
+ ],
+ "top": [
+  {
+   "id": "date-picker",
+   "title": "Pick the date picker for the booking form",
+   "why": "Priya starts to build APP-214 today and needs one option.",
+   "when": "Before noon",
+   "people": [
+    "Priya",
+    "You"
+   ],
+   "tag": "Blocks dev",
+   "deliverable": {
+    "type": "Figma + Jira comment",
+    "what": "Mark one option in Figma and say which one in a comment on APP-214."
+   },
+   "basis": {
+    "type": "assigned",
+    "source": [
+     "Jira"
+    ],
+    "note": "APP-214 is assigned to you.",
+    "ref": "APP-214"
+   },
+   "confirm": {
+    "kind": "warn",
+    "title": "Needs confirmation",
+    "text": "Priya has not said if the calendar must show free slots."
+   },
+   "next": [
+    {
+     "tool": "figma",
+     "text": "Draw both options.",
+     "url": "https://example.com/figma",
+     "done": true
+    },
+    {
+     "tool": "figma",
+     "text": "Compare the two options.",
+     "url": "https://example.com/figma"
+    },
+    {
+     "tool": "jira",
+     "text": "Write the choice in a comment.",
+     "url": "https://example.com/APP-214"
+    },
+    {
+     "tool": "discord",
+     "text": "Tell Priya which option you picked.",
+     "url": "https://discord.com/channels/@me/000",
+     "draft": "Hey Priya, I picked the month view for the date picker. It is marked in Figma, and the comment is on APP-214."
+    }
+   ],
+   "context": "The team has two options. One shows a month view and one shows a list of free days.",
+   "explain": {
+    "what": "The booking form needs a way to choose a date. There are two drawings for it.",
+    "why": "Priya cannot build the form without a choice. The ticket APP-214 moved to development yesterday. If nobody picks, Priya will guess and may need to build it again.",
+    "do": "Look at both drawings and write which one you choose."
+   },
+   "sources": [
+    {
+     "label": "APP-214",
+     "url": "https://example.com/APP-214"
+    }
+   ]
+  },
+  {
+   "id": "empty-state",
+   "title": "Answer the comment on the empty bookings screen",
+   "why": "Jordan asked what a new user sees before the first booking.",
+   "when": "Today",
+   "people": [
+    "Jordan",
+    "You"
+   ],
+   "tag": "To do",
+   "deliverable": {
+    "type": "Figma",
+    "what": "A reply on the frame and one empty screen."
+   },
+   "basis": {
+    "type": "assigned",
+    "source": [
+     "Figma"
+    ],
+    "note": "Jordan asked you by name.",
+    "ref": "Figma comment"
+   },
+   "next": [
+    {
+     "tool": "figma",
+     "text": "Draw the empty screen.",
+     "url": "https://example.com/figma"
+    }
+   ],
+   "explain": {
+    "what": "A screen with no bookings looks broken today.",
+    "why": "New users see this screen first. Jordan says some users think the app did not load. A short text and one button can fix that.",
+    "do": "Draw the screen and reply to Jordan."
+   }
+  }
+ ],
+ "week": [
+  {
+   "id": "cancel-flow",
+   "title": "Review the cancel flow",
+   "people": [
+    "Priya"
+   ],
+   "when": "No date set",
+   "detail": "The design is ready and waits for your check on staging.",
+   "deliverable": {
+    "type": "Jira comment",
+    "what": "Your notes on APP-198."
+   },
+   "basis": {
+    "type": "assigned",
+    "source": [
+     "Jira"
+    ],
+    "note": "APP-198 is in review."
+   },
+   "next": [
+    {
+     "tool": "jira",
+     "text": "Check staging and comment.",
+     "url": "https://example.com/APP-198"
+    }
+   ],
+   "explain": {
+    "what": "Users can cancel a booking. The new steps are built.",
+    "why": "Someone must check that the build matches the design before release. Small text changes are easy now and hard later.",
+    "do": "Open staging, try to cancel, and write what you see."
+   }
+  }
+ ],
+ "waiting": [
+  {
+   "who": "Priya",
+   "what": "Test link for APP-214",
+   "since": "Tue"
+  }
+ ],
+ "away": [
+  {
+   "who": "Jordan",
+   "when": "Friday"
+  }
+ ],
+ "decisions": [
+  {
+   "id": "guest-booking",
+   "title": "Guests can book without an account",
+   "what": "The team decided this on Monday.",
+   "you": "The sign-up screen is no longer part of the first booking.",
+   "more": "People left when the app asked for an account first. The account is now offered after the booking.",
+   "when": "Mon 12 Jan"
+  }
+ ],
+ "checks": [
+  {
+   "id": "price-rules",
+   "title": "Do prices include tax?",
+   "what": "The ticket and the meeting notes do not agree.",
+   "you": "Ask before you draw the summary screen.",
+   "more": "The ticket says prices include tax. The meeting notes say tax is added at the end.",
+   "when": "This week"
+  }
+ ],
+ "later": [
+  {
+   "id": "reminders",
+   "title": "Booking reminders by email",
+   "what": "Planned after the first release.",
+   "you": "Nothing to do now.",
+   "more": "The team wants to see how many bookings are missed first.",
+   "when": "February"
+  }
+ ],
+ "sources": [
+  {
+   "name": "Jira",
+   "ok": true
+  },
+  {
+   "name": "Calendar",
+   "ok": true
+  },
+  {
+   "name": "Figma",
+   "ok": true
+  }
+ ]
+}

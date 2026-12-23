@@ -1,0 +1,61 @@
+{
+  "setupDone": true,
+  "name": "Sam Rivera",
+  "role": "designer",
+  "companyDomain": "example.com",
+  "personalTools": [],
+  "project": "Hydra",
+  "workDir": "~/code/my-project",
+  "homeDir": "~/.worklight-lite",
+  "claudePath": "~/.local/bin/claude",
+  "desktopButtons": false,
+  "ticketBase": "https://example.atlassian.net/browse/",
+  "projects": [
+    "APP",
+    "WEB"
+  ],
+  "people": {},
+  "team": [
+    {
+      "name": "Alex Kim",
+      "role": "engineering lead",
+      "lead": true,
+      "why": "Lead of APP in Jira",
+      "dm": ""
+    },
+    {
+      "name": "Priya Shah",
+      "role": "developer",
+      "lead": false,
+      "why": "Shares APP-214, invited to the daily",
+      "dm": ""
+    }
+  ],
+  "repos": [
+    {
+      "name": "app",
+      "url": "https://github.com/example/app",
+      "path": "~/code/app",
+      "changedBy": [
+        "developer"
+      ]
+    }
+  ],
+  "sources": {
+    "jiraProjects": [
+      "APP",
+      "WEB"
+    ],
+    "confluenceSpaces": [],
+    "chatChannels": [
+      {
+        "name": "general",
+        "url": ""
+      }
+    ],
+    "figmaFiles": [],
+    "meetingNotes": "",
+    "calendar": "primary",
+    "notesFile": ""
+  }
+}
