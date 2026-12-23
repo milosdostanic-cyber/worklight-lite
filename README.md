@@ -13,7 +13,7 @@ It is the short version of Worklight. It has no strategy page and no standup tex
 ## Quick start
 
 1. Check that you have what is listed in [Before you start](#before-you-start).
-2. This repository is private, so ask its owner for access first. Then clone it into your Claude Code skills folder:
+2. Clone the repository into your Claude Code skills folder:
 
    ```bash
    git clone https://github.com/milosdostanic-cyber/worklight-lite.git ~/.claude/skills/worklight-lite
