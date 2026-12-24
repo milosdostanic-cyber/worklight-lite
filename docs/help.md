@@ -16,6 +16,9 @@
 | You get no page link | Run `/status` and check that you use a claude.ai sign-in. Then run `/login`. |
 | Discord does not open | Type `/chrome` and choose **Reconnect extension**. Then restart Chrome and Claude Code. |
 | "These answers come from an older setup page" | Reload the setup page, check your answers and copy them again. |
+| The page looks old after an update | Reload it, or open the link again. The time next to **Refresh** shows which version you see. |
+| A task is missing | Run `/worklight-lite add` and write the task, or give it a file. |
+| The brief takes long | A full brief takes about 15 minutes. Later in the day use `/worklight-lite refresh`. |
 | Someone is missing from your team | Type `/worklight-lite setup` and add them. |
 | `data.json needs work` | Ask Claude to fix the listed fields and build again. |
 
@@ -36,7 +39,9 @@ Claude opens Discord in your Chrome, in a new tab, with the account that is sign
 
 Good to know:
 
+- You pick whose direct messages Claude may read, one person at a time, in the setup. Nobody is picked at first. To change it, run `/worklight-lite setup`.
 - Claude reads only the people and channels you picked. It never sends a message.
+- Claude also reads text files that people share there, for example a transcript. It does not download files without asking you.
 - When Claude opens a chat, Discord can mark its messages as read.
 - If Discord shows a sign-in page or a CAPTCHA, Claude stops there. Sign in yourself and run the command again.
 - Check that your company and Discord's terms allow this.
@@ -98,4 +103,5 @@ In the Claude desktop app, ask: "Run /worklight-lite every working day at 9:00."
 - The page was built from the sample data and checked in a browser.
 - The author built a real brief with a personal version of the skill.
 - The setup page was filled in with sample data, and the copied answers were read back and saved.
-- The part that looks around and fills in the setup page was tried once with real accounts. The rest of the setup has not been tried by a new user yet.
+- The part that looks around and fills in the setup page was tried once with real accounts. One new user, a product manager, has done the full setup and made a first brief.
+- `refresh`, `add` and the list of meetings without notes are new. They were tested with sample data only.
