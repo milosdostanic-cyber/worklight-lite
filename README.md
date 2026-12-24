@@ -88,7 +88,7 @@ Use the **Code** tab in the Claude desktop app, or Claude Code in the Terminal. 
 | `/worklight-lite list` | Lists today's tasks and their ids |
 | `/worklight-lite start <id>` | Reads the ticket and its links, asks you a few questions, shows a plan, then does the work |
 | `/worklight-lite check <id>` | Checks the ticket, the pull request and messages to see if the task is done |
-| `/worklight-lite done <id>` | Reports finished work, so the open page updates |
+| `/worklight-lite done <id>` | Reports finished work, so that one card updates on the open page |
 | `/worklight-lite setup` | Changes your team, direct messages, channels, repositories or tools |
 
 The buttons on the page copy these commands for you.
