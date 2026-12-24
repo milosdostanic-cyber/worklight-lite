@@ -240,22 +240,32 @@
    "when": "February"
   }
  ],
+ "noNotes": [
+  {
+   "title": "Checkout planning with Dana",
+   "date": "2026-01-14"
+  }
+ ],
  "sources": [
   {
    "name": "Jira",
-   "ok": true
+   "ok": true,
+   "readAt": "2026-01-15T08:00:00Z"
   },
   {
    "name": "Calendar",
-   "ok": true
+   "ok": true,
+   "readAt": "2026-01-15T08:00:00Z"
   },
   {
    "name": "GitHub",
-   "ok": true
+   "ok": true,
+   "readAt": "2026-01-15T08:00:00Z"
   },
   {
    "name": "Discord",
-   "ok": true
+   "ok": true,
+   "readAt": "2026-01-15T08:00:00Z"
   }
  ]
 }

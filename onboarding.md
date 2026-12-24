@@ -8,14 +8,14 @@ After `"setupDone": true`, never start it again by itself. On a second run the s
 
 Before you do anything else, show this message:
 
-> **Welcome to Worklight Lite.** The setup takes a few minutes, and you do it once.
+> **Welcome to Worklight Lite.** The setup takes a few minutes, and you do it once. For the best result, use the strongest model you have: type `/model` and pick Opus.
 >
 > 1. **I look around.** I see which tools you have connected and use them to find your projects, your team, the team leads and the channels. I only read.
 > 2. **You check it on a page.** Most of it is filled in. You change what is wrong and press **Copy my answers**.
 > 3. **You paste the answers here.** If you picked a tool that is not connected, I help you connect it.
-> 4. **I test and save.** Then I tell you how to make your first brief.
+> 4. **I test and save.** Then I can make your first brief right away.
 >
-> I never send a message for you.
+> **About private messages:** the brief can also read your one-to-one messages on Discord, because people often ask for things there. You pick each person on the page. Nobody is picked until you do it, and I open no other messages. I never send a message for you.
 
 Then do the steps in order, without waiting for an answer, until the page is ready. Say in one short line which step you are on. Ask a question before the page only when you cannot go on without it.
 
@@ -125,7 +125,7 @@ Mark as `picked` only the project's general channel and the ones that clearly fi
 
 ## 7. Make the setup page
 
-1. Write `~/.worklight-lite/discovery.json` in the shape of `sample/discovery.json`. Put in only what you found. In `team`, set `picked: true` for people who passed step 5, `lead` as step 5 says, and `dm: true` as a suggestion for the leads and for people who share an open ticket with the user. Never leave out a tool: the page shows what is connected and what is not.
+1. Write `~/.worklight-lite/discovery.json` in the shape of `sample/discovery.json`. Put in only what you found. In `team`, set `picked: true` for people who passed step 5, `lead` as step 5 says, and `dm: true` as a suggestion for the leads and for people who share an open ticket with the user. The page shows them as "Suggested", but ticks nobody. Only the user picks whose direct messages Claude may read. Never leave out a tool: the page shows what is connected and what is not.
 2. Run `python3 -I onboard.py page`. Fix what it lists.
 3. Publish `~/.worklight-lite/out/onboarding.html` as a private artifact titled "Worklight Lite setup", with the icon "settings". If the user already has one with exactly that title, update it. Follow **The page** in `SKILL.md` for the tool, but declare no capabilities.
 4. Send the link with this message, and stop until the user pastes the answers:
@@ -133,11 +133,12 @@ Mark as `picked` only the project's general channel and the ones that clearly fi
 > **Your setup page is ready:** <link>
 >
 > 1. Open it and go through the cards. I filled them in from <the connected tools you used>.
-> 2. Change anything that is wrong. Check your team leads, and choose whose direct messages I can read.
-> 3. Press **Copy my answers**.
-> 4. Come back here, paste with Cmd+V or Ctrl+V, and press Enter.
+> 2. Change anything that is wrong. Check your team leads.
+> 3. In **Direct messages**, tick the people whose messages I may read. Nobody is ticked yet.
+> 4. Press **Copy my answers**.
+> 5. Come back here, paste with Cmd+V or Ctrl+V, and press Enter.
 
-If this session cannot publish an artifact, ask the same things in the chat with multiple-choice questions, in the order of the cards. Then write the answers yourself in the same format to a file, and go on with step 8.
+If this session cannot publish an artifact, ask the same things in the chat with multiple-choice questions, in the order of the cards. Ask about direct messages by name, and take no answer as a no. Then write the answers yourself in the same format to a file, and go on with step 8.
 
 ## 8. Take the answers
 
@@ -167,7 +168,8 @@ Never add a second copy of a tool that is already there. For a tool that needs s
 
 ## 10. Test and finish
 
-1. Make one small read call to each required tool, and open one picked channel and one picked direct message to confirm that messages show.
+1. Make one small read call to each required tool, and open one picked channel and, if there is one, one picked direct message to confirm that messages show.
 2. If something fails, name it and say what to do next. Jira and Google Calendar must work, and `finish` stops without them. If another source fails and the user wants to go on without it, continue.
 3. Run `python3 -I onboard.py finish`. Add `--skipped "<names>"` for sources that do not work yet.
-4. Show its output to the user exactly as it is, and stop. It says how to run the skill. Do not build the first brief until the user asks.
+4. Show its output to the user exactly as it is. It says how to run the skill.
+5. Ask with a multiple-choice question: "Make your first brief now? It takes about 15 minutes." The answers are "Yes, make it now" and "Later". On yes, go to **Build** in `SKILL.md`. The user does not have to copy or type another command. On later, stop.

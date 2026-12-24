@@ -93,6 +93,9 @@ def page(a, home):
     bad += [f'team: {n} is there twice' for n in sorted({n for n in full if full.count(n) > 1})]
     if bad:
         stop('discovery.json needs work:\n' + '\n'.join(bad))
+    # Direct messages are always the user's own pick. What Claude found is only a suggestion.
+    for p in d['team']:
+        p['suggest'], p['dm'] = bool(p.get('dm') or p.get('suggest')), False
     config = os.path.join(home, 'config.json')
     if not a.discovery and os.path.exists(config):
         old = read(config)
@@ -202,6 +205,8 @@ def save(a, home):
         todo.append('Find the Jira projects, ask which ones to read, and write projects and sources.jiraProjects')
     todo += [f'Find the direct message link of {p["name"]} and write it in team[].dm' for p in team if p['readDm'] and not p['dm']]
     todo += [f'Find the channel "{c["name"]}" on the server and write its link' for c in config['sources']['chatChannels'] if not c['url']]
+    if 'discord' in tools and not any(p['readDm'] for p in team):
+        print('No direct messages are picked, so Claude opens none.')
     if not any(p['lead'] for p in team):
         todo.append('No team lead is marked. Ask the user if that is right')
     print('\n'.join(['Still to do:'] + ['- ' + t for t in todo] if todo else ['Nothing is missing. Test the sources, then run finish.']))
@@ -231,10 +236,11 @@ def finish(a, home):
              '- Channels: ' + (', '.join('#' + n for n in chans) or 'none'), '- Other sources: ' + ', '.join(more)]
     if a.skipped:
         lines.append(f'- Not connected yet: {a.skipped}')
-    lines += ['', '**To make your brief, type:**', '', '```text', '/worklight-lite', '```', '',
-              'Run it once every morning. The first time takes the longest, because Claude reads the last 14 days. You get a link to your private page, and the link stays the same every day.', '',
-              'Other commands:', '- `/worklight-lite list` shows today\'s cards', '- `/worklight-lite start <id>` starts work on a card',
-              '- `/worklight-lite check <id>` checks if a card is done', '- `/worklight-lite setup` changes your team, channels or tools']
+    lines += ['', '**Every morning:** open a new session in Claude Code and type `/worklight-lite`. It takes about 15 minutes, because Claude reads every source. The link to your private page stays the same.', '',
+              '**Later in the day:** type `/worklight-lite refresh`. It reads only what is new. Then reload the page.', '',
+              'Other commands:', '- `/worklight-lite add <text or file>` adds a task or the notes of a meeting', '- `/worklight-lite list` shows today\'s cards',
+              '- `/worklight-lite start <id>` starts work on a card', '- `/worklight-lite check <id>` checks if a card is done',
+              '- `/worklight-lite setup` changes your team, direct messages, channels or tools']
     print('\n'.join(lines))
 
 

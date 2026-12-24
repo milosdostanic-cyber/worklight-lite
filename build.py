@@ -7,7 +7,7 @@ The page is written to <home>/out/worklight-lite.html. Images named in data.json
 "img/<date>/<name>.jpg" are read from <home>/out/ and put inside the page.
 Only the standard library is used.
 """
-import argparse, base64, json, os, re, sys
+import argparse, base64, json, os, re, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PAGE_KEYS = ('people', 'projects', 'ticketBase', 'desktopButtons', 'workDir', 'homeDir', 'claudePath')
@@ -68,7 +68,26 @@ def check(data):
         for item in data.get(group, []):
             need(item, ['id', 'title', 'what', 'you', 'more', 'when'], f'{group} {item.get("id") or item.get("title")}')
             card_id(item)
+    for item in data.get('noNotes', []):
+        need(item, ['title', 'date'], 'noNotes')
+        if isinstance(item, dict) and not re.fullmatch(r'\d{4}-\d{2}-\d{2}', str(item.get('date'))):
+            bad.append(f'noNotes: the date of "{item.get("title")}" must look like 2026-01-15')
     return bad
+
+
+def same_meeting(a, b):
+    return str(a.get('title')).casefold() == str(b.get('title')).casefold() and a.get('date') == b.get('date')
+
+
+def apply_added(data, home):
+    """Keep what the user added with "add". Returns the ids that a new brief forgot."""
+    path = os.path.join(home, 'added.json')
+    if not os.path.exists(path):
+        return []
+    added = load(path, '')
+    data['noNotes'] = [m for m in data.get('noNotes', []) if not any(same_meeting(m, x) for x in added.get('meetings', []))]
+    here = {c['id'] for g in ('top', 'week', 'decisions', 'checks', 'later') for c in data[g]}
+    return [x['card']['id'] for x in added.get('cards', []) if x['card']['id'] not in here]
 
 
 def as_js(value):
@@ -89,6 +108,11 @@ def main():
     problems = check(data)
     if problems:
         stop('data.json needs work:\n' + '\n'.join(problems))
+    lost = [] if a.data else apply_added(data, home)
+    if lost:
+        stop('The user added these cards, and data.json does not have them: ' + ', '.join(lost)
+             + '.\nPut each one back from added.json. If it is finished, run "python3 -I card.py drop <id>".')
+    data['builtAt'] = time.strftime('%Y-%m-%dT%H:%M')
 
     out = os.path.join(home, 'out')
     os.makedirs(out, exist_ok=True)

@@ -48,7 +48,7 @@
 <ol class="how" id="how" aria-label="How the setup works"></ol>
 <div class="cols"><div class="main"><div class="stack set" id="cards"></div></div>
 <aside class="rail"><section class="rb"><h2 class="h3">Your answers</h2><ul class="sum" id="sum"></ul><button class="b cta" id="copy"></button><p class="note">Then paste them into the Claude chat where you started the setup.</p></section>
-<section class="rb"><h2 class="h3">What Claude reads</h2><p class="src">Only the people, channels and projects you pick here. It never writes or sends a message for you. This page is private, and nothing leaves it until you copy your answers.</p></section></aside></div>
+<section class="rb"><h2 class="h3">What Claude reads</h2><p class="src">Only the direct messages, channels and projects you pick here. It never writes or sends a message for you. This page is private, and nothing leaves it until you copy your answers.</p></section></aside></div>
 </div>
 <dialog class="cp" id="done" aria-labelledby="doneh"><div class="xi"><div class="xt"><span id="doneq"></span><h2 id="doneh" tabindex="-1"></h2><button class="x" id="donex" aria-label="Close"></button></div><div class="xp"><ol class="steps" id="todo"></ol><details id="raw"><summary>See the copied text</summary><p><textarea id="rawt" readonly aria-label="Your answers as text"></textarea></p></details></div></div></dialog>
 <div class="toast" id="toast" role="status"></div>
@@ -81,7 +81,10 @@ const boot=hot=>{
 const kept=(hot&&hot.setup===D.setup&&hot.A)||mem.get();if(kept)A={...A,...kept,tools:{...A.tools,...kept.tools},team:{...A.team,...kept.team},repos:{...A.repos,...kept.repos}};
 const chip=(type,name,value,label,on,extra='')=>`<label><input type="${type}" name="${e(name)}" value="${e(value)}"${on?' checked':''}${extra}><span>${I.check}${e(label)}</span></label>`;
 const none=t=>`<small>${t}</small>`;
-const person=(p,s,add)=>`<li class="${s.on?'':'off'}" data-p="${e(p.id)}"><label class="chk"><input type="checkbox" data-f="on"${s.on?' checked':''}>${I.tick}<span><b>${e(p.name)}</b><small>${e([p.role,p.why].filter(Boolean).join('. '))}</small></span></label><div class="ch">${chip('checkbox','lead-'+p.id,'lead','Team lead',s.lead,' data-f="lead"')}${chip('checkbox','dm-'+p.id,'dm','Read our direct messages',s.dm,' data-f="dm"')}</div></li>`;
+const person=(p,s,add)=>`<li class="${s.on?'':'off'}" data-p="${e(p.id)}"><label class="chk"><input type="checkbox" data-f="on"${s.on?' checked':''}>${I.tick}<span><b>${e(p.name)}</b><small>${e([p.role,p.why].filter(Boolean).join('. '))}</small></span></label><div class="ch">${chip('checkbox','lead-'+p.id,'lead','Team lead',s.lead,' data-f="lead"')}</div></li>`;
+// Nobody is ticked here on the first setup. The user picks each person whose messages Claude may read.
+const dmRow=(p,s)=>`<li class="${s.dm?'':'off'}" data-p="${e(p.id)}"><label class="chk"><input type="checkbox" data-f="dm"${s.dm?' checked':''}>${I.tick}<span><b>${e(p.name)}</b><small>${e([p.role,s.lead?'Team lead':''].filter(Boolean).join('. '))}</small></span></label>${p.suggest||s.lead?'<span class="tags"><span class="tg role">Suggested</span></span>':''}</li>`;
+const dmList=()=>[...D.team.map(p=>[p,A.team[p.id]]),...A.added.map((p,i)=>[{id:'+'+i,name:p.name,role:p.role},p])].filter(([,s])=>s.on).map(([p,s])=>dmRow(p,s)).join('')||none('Pick your team first.');
 const people=()=>D.team.map(p=>person(p,A.team[p.id])).join('')+A.added.map((p,i)=>person({id:'+'+i,name:p.name,role:p.role,why:'Added by you'},p,true)).join('');
 const groups=[...new Set(D.channels.map(c=>c.group||'Channels'))];
 const teamOn=()=>[...D.team.filter(p=>A.team[p.id].on).map(p=>({...p,...A.team[p.id]})),...A.added.filter(p=>p.on)];
@@ -97,10 +100,13 @@ const CARDS=[
  ok:()=>true,warn:()=>{const m=need().filter(t=>!A.tools[t.id]);return m.length?m.map(t=>t.name).join(', ')+' not picked':''},
  sum:()=>{const on=D.tools.filter(t=>A.tools[t.id]),ok=on.filter(t=>t.ok).length;return on.length?n(ok,'connected tool')+(on.length>ok?`, ${on.length-ok} to connect`:''):'No tool picked'},
  body:()=>`<ul class="ppl">${D.tools.map(toolRow).join('')}</ul>`},
-{id:'team',title:'Your team and team leads',lede:'Untick anyone who does not work with you. Mark who leads. Then choose whose one‑to‑one messages with you Claude can read, to find requests, promises and answers.',
+{id:'team',title:'Your team and team leads',lede:'Untick anyone who does not work with you, and mark who leads.',
  ok:()=>!D.team.length||teamOn().length,miss:'Pick at least one person',warn:()=>teamOn().length&&!teamOn().some(p=>p.lead)?'No team lead marked':'',
- sum:()=>{const t=teamOn();return t.length?`${n(t.length,'person','people')}, ${n(t.filter(p=>p.lead).length,'lead')}, ${n(t.filter(p=>p.dm).length,'direct message')}`:'Nobody picked yet'},
+ sum:()=>{const t=teamOn();return t.length?`${n(t.length,'person','people')}, ${n(t.filter(p=>p.lead).length,'lead')}`:'Nobody picked yet'},
  body:()=>`<ul class="ppl" id="ppl">${people()}</ul><div class="fld"><b>Someone is missing?</b><div class="add"><input type="text" id="f-pn" aria-label="First and last name" placeholder="First and last name"><input type="text" id="f-pr" aria-label="Role" placeholder="Role"><button class="b" id="addp">Add person</button></div></div>`},
+{id:'dms',title:'Direct messages',lede:'Tick the people whose one‑to‑one Discord messages with you Claude may read. It looks for requests, promises and answers about work. Nobody is ticked until you do it, and Claude never opens the others.',
+ ok:()=>true,sum:()=>{const t=teamOn().filter(p=>p.dm);return t.length?'Messages with '+names(t.map(p=>p.name)):'No direct messages'},
+ body:()=>`<ul class="ppl" id="dml">${dmList()}</ul>`},
 {id:'channels',title:'Discord channels',lede:'Pick the channels Claude should follow for this project. A channel you do not pick is never opened.',
  ok:()=>!D.channels.length||A.channels.length||A.more.trim(),miss:'Pick at least one channel',sum:()=>{const c=D.channels.filter(x=>A.channels.includes(x.id)).map(x=>'#'+x.name).concat(A.more.split(/[,\n]/).map(x=>x.trim()).filter(Boolean));return c.length?names(c):'No channel picked yet'},
  body:()=>(groups.length?groups.map(g=>`<fieldset class="fld"><legend>${e(g)}</legend><div class="ch">${D.channels.filter(c=>(c.group||'Channels')===g).map(c=>chip('checkbox','channels',c.id,'#'+c.name,A.channels.includes(c.id))).join('')}</div></fieldset>`).join(''):none('Claude could not read the list of channels. Type the names below.'))+`<label class="fld"><b>Other channels</b><input type="text" id="f-more" data-k="more" placeholder="For example: design, ai-research" value="${e(A.more)}"><small>Separate the names with commas.</small></label>`},
@@ -116,13 +122,13 @@ const card=c=>CARDS.find(x=>x.id===c);
 $('cards').innerHTML=CARDS.map((c,i)=>`<article class="cd" id="c-${c.id}" tabindex="-1"><div class="big"><div class="hd"><h2>${c.title}</h2><p>${c.lede}</p></div>${c.body()}<div class="acts">${i<CARDS.length-1?`<button class="b" data-next="${CARDS[i+1].id}">Next: ${CARDS[i+1].title}</button>`:`<button class="b cta" data-copy>${I.copy}<span>Copy my answers</span></button>`}</div></div><button class="small" data-open="${c.id}" aria-expanded="false"><span class="num"></span><span class="tt"><b>${c.title}</b><span class="one" data-sum></span></span><span class="chev">${I.up}</span></button></article>`).join('');
 $('copy').innerHTML=I.copy+'<span>Copy my answers</span>';$('donex').innerHTML=I.x;$('doneq').innerHTML=I.ok;
 const first=(D.name||'').split(' ')[0];if(first)$('hello').textContent=`Hi ${first}, set up Worklight Lite`;
-const how=()=>{const at=A.copied?3:2;$('how').innerHTML=[['Claude looked around','It read the tools you already have connected, and filled in this page.'],['You check and fill in','Go through the cards. Change anything that is wrong.'],['Copy and paste back','Press Copy my answers and paste them into the Claude chat.'],['Claude tests and saves','It opens each source once, then tells you how to make your first brief.']].map(([b,t],i)=>`<li class="${i+1<at?'ok':i+1===at?'now':''}"${i+1===at?' aria-current="step"':''}><i>${i+1<at?I.tick:i+1}</i><div><b>${b}</b><span>${t}</span></div></li>`).join('')};
+const how=()=>{const at=A.copied?3:2;$('how').innerHTML=[['Claude looked around','It read the tools you already have connected, and filled in this page.'],['You check and fill in','Go through the cards. Change anything that is wrong.'],['Copy and paste back','Press Copy my answers and paste them into the Claude chat.'],['Claude tests and saves','It opens each source once, then offers to make your first brief.']].map(([b,t],i)=>`<li class="${i+1<at?'ok':i+1===at?'now':''}"${i+1===at?' aria-current="step"':''}><i>${i+1<at?I.tick:i+1}</i><div><b>${b}</b><span>${t}</span></div></li>`).join('')};
 let tt;const toast=(m,d,tone)=>{const el=$('toast');el.className='toast '+tone;el.innerHTML=(tone==='ok'?I.ok:I.warn)+`<div class="tx"><b>${e(m)}</b><span>${e(d)}</span></div>`;void el.offsetWidth;el.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),5000)};
 const sync=()=>{CARDS.forEach((c,i)=>{const el=$('c-'+c.id),ok=!!c.ok()&&A.seen.includes(c.id);el.classList.toggle('ready',ok);el.querySelector('.num').innerHTML=ok?I.tick:i+1;el.querySelector('[data-sum]').textContent=c.sum()});
  $('sum').innerHTML=CARDS.map(c=>{const w=c.ok()?(c.warn&&c.warn())||'':c.miss;return `<li class="${w?'no':''}">${w?I.warn:I.ok}${w?`<button data-open="${c.id}">${e(w)}</button>`:`<span>${e(c.sum())}</span>`}</li>`}).join('');how();
  $('saved').textContent=mem.set(A)?'Your answers are kept in this browser':''};
 // A card gets its tick when the user has opened it and it is complete.
-const open=(id,quiet)=>{A.open=id;if(!A.seen.includes(id))A.seen.push(id);sync();CARDS.forEach(c=>{const el=$('c-'+c.id),on=c.id===id;el.classList.toggle('on',on);el.classList.toggle('in',on&&!quiet);el.querySelector('[data-open]').setAttribute('aria-expanded',on)});
+const open=(id,quiet)=>{A.open=id;if(id==='dms')$('dml').innerHTML=dmList();if(!A.seen.includes(id))A.seen.push(id);sync();CARDS.forEach(c=>{const el=$('c-'+c.id),on=c.id===id;el.classList.toggle('on',on);el.classList.toggle('in',on&&!quiet);el.querySelector('[data-open]').setAttribute('aria-expanded',on)});
  if(!quiet){const el=$('c-'+id),y=el.getBoundingClientRect().top-$('stick').offsetHeight-16;scrollBy({top:y,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});el.focus({preventScroll:true})}};
 const text=()=>{const list=s=>s.split(/[,\n]/).map(x=>x.trim().replace(/^#/,'')).filter(Boolean);
  return '/worklight-lite answers '+JSON.stringify({setup:D.setup,name:A.name.trim(),role:A.role,project:A.project.trim(),tools:D.tools.filter(t=>A.tools[t.id]).map(t=>t.id),jira:A.jira,confluence:A.confluence,
@@ -130,20 +136,20 @@ const text=()=>{const list=s=>s.split(/[,\n]/).map(x=>x.trim().replace(/^#/,''))
   channels:A.channels,otherChannels:list(A.more),notes:A.notes,figma:A.figma.split(/\s+/).filter(Boolean),
   repos:D.repos.filter(r=>A.repos[r.id].on).map(r=>({id:r.id,who:A.repos[r.id].who})),otherRepos:list(A.repoMore),workDir:A.workDir.trim(),desktop:A.desktop})};
 const copy=async()=>{const bad=CARDS.find(c=>!c.ok());if(bad){open(bad.id);toast(bad.miss,'Then copy your answers again.','bad');return}
- const skip=CARDS.find(c=>!A.seen.includes(c.id)&&['team','channels'].includes(c.id));if(skip){open(skip.id);toast('Check this card first','It decides which messages Claude can read.','bad');return}
+ const skip=CARDS.find(c=>!A.seen.includes(c.id)&&['team','dms','channels'].includes(c.id));if(skip){open(skip.id);toast('Check this card first','It decides which messages Claude can read.','bad');return}
  const t=text();let ok=true;try{await navigator.clipboard.writeText(t)}catch(_){ok=false}
  const mac=/Mac|iPhone|iPad/.test(navigator.platform||'');$('rawt').value=t;$('raw').open=!ok;$('doneh').textContent=ok?'Your answers are copied':'Copy the text below';
- $('todo').innerHTML=[...(ok?[]:['Your browser blocked the copy button. Select the text below and copy it.']),'Go back to the Claude chat where you started the setup.',`Paste your answers with <kbd>${mac?'Cmd':'Ctrl'}</kbd> + <kbd>V</kbd> and press <kbd>Enter</kbd>.`,'Claude tests your sources, saves everything and tells you how to make your first brief.'].map((x,i)=>`<li><i>${i+1}</i><span>${x}</span></li>`).join('');
+ $('todo').innerHTML=[...(ok?[]:['Your browser blocked the copy button. Select the text below and copy it.']),'Go back to the Claude chat where you started the setup.',`Paste your answers with <kbd>${mac?'Cmd':'Ctrl'}</kbd> + <kbd>V</kbd> and press <kbd>Enter</kbd>.`,'Claude tests your sources, saves everything and offers to make your first brief.'].map((x,i)=>`<li><i>${i+1}</i><span>${x}</span></li>`).join('');
  A.copied=ok;sync();$('done').showModal();$('doneh').focus({preventScroll:true});if(!ok){$('rawt').focus();$('rawt').select()}};
 document.addEventListener('click',ev=>{const f=s=>ev.target.closest(s);let b;
  if(b=f('[data-open]')){open(b.dataset.open);return}if(b=f('[data-next]')){open(b.dataset.next);return}if(f('#copy,[data-copy]')){copy();return}
  if(f('#donex')||ev.target===$('done')){$('done').close();return}
- if(f('#addp')){const nm=$('f-pn').value.trim();if(!nm){$('f-pn').focus();toast('Add a name first','Use the first and last name.','bad');return}A.added.push({name:nm,role:$('f-pr').value.trim(),lead:false,dm:true,on:true});$('f-pn').value=$('f-pr').value='';$('ppl').innerHTML=people();change();$('f-pn').focus()}});
+ if(f('#addp')){const nm=$('f-pn').value.trim();if(!nm){$('f-pn').focus();toast('Add a name first','Use the first and last name.','bad');return}A.added.push({name:nm,role:$('f-pr').value.trim(),lead:false,dm:false,on:true});$('f-pn').value=$('f-pr').value='';$('ppl').innerHTML=people();change();$('f-pn').focus()}});
 const change=()=>{A.copied=false;sync()};
 document.addEventListener('input',ev=>{const k=ev.target.dataset&&ev.target.dataset.k;if(k){A[k]=ev.target.value;change()}});
 document.addEventListener('change',ev=>{const t=ev.target,li=t.closest('[data-p],[data-r],[data-t]'),fl=t.dataset.f;
  if(fl==='tool'){A.tools[li.dataset.t]=t.checked;li.classList.toggle('off',!t.checked);change();return}
- if(li&&fl){const s=li.dataset.r?A.repos[li.dataset.r]:li.dataset.p[0]==='+'?A.added[+li.dataset.p.slice(1)]:A.team[li.dataset.p];if(fl==='who')s.who=WHO.map(w=>w[0]).filter(w=>w===t.value?t.checked:s.who.includes(w));else s[fl]=t.checked;if(fl==='on')li.classList.toggle('off',!t.checked);change();return}
+ if(li&&fl){const s=li.dataset.r?A.repos[li.dataset.r]:li.dataset.p[0]==='+'?A.added[+li.dataset.p.slice(1)]:A.team[li.dataset.p];if(fl==='who')s.who=WHO.map(w=>w[0]).filter(w=>w===t.value?t.checked:s.who.includes(w));else s[fl]=t.checked;if(fl==='on'||fl==='dm')li.classList.toggle('off',!t.checked);change();return}
  if(['jira','confluence','channels','notes'].includes(t.name)){A[t.name]=t.checked?[...A[t.name],t.value]:A[t.name].filter(x=>x!==t.value);change()}
  else if(t.name==='role'){A.role=t.value;document.querySelectorAll('[data-t]').forEach(li=>{li.querySelector('[data-need]').hidden=!need().some(x=>x.id===li.dataset.t)});change()}else if(t.name==='desktop'){A.desktop=t.value==='yes';change()}});
 document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&(ev.target.id==='f-pn'||ev.target.id==='f-pr')){ev.preventDefault();$('addp').click()}});

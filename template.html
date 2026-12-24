@@ -146,6 +146,7 @@ h1{font-size:26px;line-height:34px;font-weight:600;letter-spacing:-.022em}
 .cal{display:flex;align-items:center;gap:14px}
 .tile{flex:none;width:46px;border-radius:12px;overflow:hidden;background:#1c2842;text-align:center}.tile span{display:block;padding:1px 0;background:var(--acc);color:var(--dark);font-size:11px;line-height:16px;font-weight:600}.tile b{display:block;padding:2px 0 4px;font-size:19px;line-height:24px;font-weight:600;letter-spacing:-.02em}
 .mt b{display:block;font-size:16px;line-height:23px;font-weight:600;letter-spacing:-.01em}.mt span{font-size:13px;color:var(--mut)}.mt em{margin-left:8px;font-style:normal;color:var(--cta)}
+.wl.nn{margin-top:10px}.wl.nn li{flex-direction:row;align-items:center;justify-content:space-between;gap:12px}.nn p{min-width:0;overflow-wrap:anywhere}.nn b{display:block;font-weight:600}.nn span{color:var(--mut)}.nn .b{flex:none}
 .mts{display:flex;flex-direction:column;gap:10px;margin-top:12px}.mts .past{opacity:.55}
 .nr{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;font-size:13px;color:var(--mut)}
 .rail .tg{height:23px;padding:0 9px;font-size:12px}
@@ -220,7 +221,7 @@ dialog::backdrop{background:rgba(4,7,14,.8)}dialog[open]{animation:modal .32s va
 </defs>
 </svg></a>
 <nav class="seg" id="nav"></nav>
-<div class="hr"><button class="b" id="appbtn" hidden></button><button class="b" id="runbrief"></button><span id="runstate" class="runstate" role="status"></span></div>
+<div class="hr"><span class="saved" id="built"></span><button class="b" id="appbtn" hidden></button><button class="b" id="runbrief"></button><span id="runstate" class="runstate" role="status"></span></div>
 </header>
 <div class="ph" id="h-home" hidden></div><div class="ph" id="h-context" hidden></div>
 </div></div>
@@ -315,7 +316,9 @@ const startTabs=()=>document.querySelectorAll('[data-tabs]').forEach(box=>{const
 // ---------- header ----------
 const NAV=[['home','Today'],['context','Context']];
 $('nav').setAttribute('aria-label','Pages');$('nav').innerHTML=NAV.map(([k,l])=>`<a href="#${k}" id="nav-${k}">${l}</a>`).join('');
-$('runbrief').innerHTML=I.sync+`<span>Refresh</span>`;
+$('runbrief').innerHTML=I.sync+`<span>Refresh</span>`;$('runbrief').title='Reads only what is new since the last update';
+// The time of this version, so an old open page is easy to spot.
+if(B.builtAt)$('built').textContent='Updated '+(B.builtAt.slice(0,10)===new Date().toLocaleDateString('sv')?'':B.builtAt.slice(0,10)+' ')+B.builtAt.slice(11,16);
 document.querySelectorAll('[data-close]').forEach(b=>{b.innerHTML=I.x;b.setAttribute('aria-label','Close')});
 $('lbp').innerHTML=I.left;$('lbn').innerHTML=I.right;$('lbp').setAttribute('aria-label','Previous picture');$('lbn').setAttribute('aria-label','Next picture');$('xq').innerHTML=I.help(22);
 // ---------- Today ----------
@@ -350,9 +353,12 @@ const notes=M.length===1&&!M[0].noReply&&M[0].note?`<div class="nr">${e(M[0].not
 const tile=`<span class="tile" aria-hidden="true"><span>${e(wd)}</span><b>${+B.iso.slice(8)}</b></span>`;
 const calCard=`<section class="rb"><div class="rh"><h2 class="h3">${I.cal}${M.length===1?"Today's meeting":"Today's meetings"}</h2></div><div class="cal">${tile}${M.length===1?mrow(M[0]):`<div class="mt"><b>${M.length?M.length+' '+'meetings':'No meetings'}</b></div>`}</div>${M.length>1?`<div class="mts">${M.map(mrow).join('')}</div>`:''}${noReply}${notes}</section>`;
 const waitCard=(B.waiting||[]).length?`<section class="rb"><h2 class="h3">Waiting on others</h2><ul class="wl">${B.waiting.map((w,i)=>{let q='';if(w.explain){XP['q'+i]={title:w.what,parts:parts(w.explain),more:''};q=`<button class="qm" data-x="q${i}" aria-haspopup="dialog" aria-label="Explain: ${e(w.what)}">${I.help(16)}</button>`}return `<li><div class="r">${tag(w.who)}<span class="s">since ${e(w.since)}</span>${q}</div><p>${keys(w.what)}</p></li>`}).join('')}</ul></section>`:'';
+// Meetings that no source of notes covers. The brief cannot know what was agreed there, so it asks.
+const NN=B.noNotes||[],dayOf=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}catch(_){return d}};
+const noteCard=NN.length?`<section class="rb"><h2 class="h3">Meetings without notes</h2><p class="src">Tasks from these meetings can be missing here.</p><ul class="wl nn">${NN.map((m,i)=>`<li><p><b>${e(m.title)}</b><span>${e(dayOf(m.date))}</span></p><button class="b" data-notes="${i}" aria-label="Add notes: ${e(m.title)}">Add notes</button></li>`).join('')}</ul></section>`:'';
 const cards=(id,a,p)=>a.length?stack(id,a.map((t,i)=>task(t,p+i)))+`<p class="empty" data-none hidden>Everything here is finished.</p><details class="fin" data-fin hidden></details>`:`<p class="empty">Nothing here today.</p>`;
 $('h-home').innerHTML=`<h1>${e(B.dateLabel.replace(/\s*\d{4}\.?$/,''))}</h1>${tabs('home',[['top','Today',''],['week','Week',B.week.length]],`<span class="saved" id="dbstate" role="status"></span>`)}`;
-$('v-home').innerHTML=`<div class="cols"><div class="main"><div id="p-top" role="tabpanel" aria-labelledby="t-top">${cards('s-top',B.top,'t')}</div><div id="p-week" role="tabpanel" aria-labelledby="t-week">${cards('s-week',B.week,'w')}</div></div><aside class="rail">${calCard}${waitCard}</aside></div>`;
+$('v-home').innerHTML=`<div class="cols"><div class="main"><div id="p-top" role="tabpanel" aria-labelledby="t-top">${cards('s-top',B.top,'t')}</div><div id="p-week" role="tabpanel" aria-labelledby="t-week">${cards('s-week',B.week,'w')}</div></div><aside class="rail">${calCard}${noteCard}${waitCard}</aside></div>`;
 // ---------- Context ----------
 const CT={dec:B.decisions||[],chk:B.checks||[],lat:B.later||[]},CE={dec:BRIEF.decisions||[],chk:BRIEF.checks||[],lat:BRIEF.later||[]};
 const CV=[['open','Open'],['fin','Finished'],['all','All']];
@@ -469,8 +475,8 @@ const runCheck=k=>{const t=TASK[k],id=safeId(t&&t.id);if(!id||!t.key)return;if(R
  RUN[t.key]=true;document.querySelectorAll(`.cd[data-key="${CSS.escape(t.key)}"] [data-stat]`).forEach(s=>{s.hidden=false;s.className='stat alert info';s.innerHTML=alertIn('info','Claude is checking','This takes a few minutes.')});
  runClaude('/worklight-lite check '+id,code=>{delete RUN[t.key];applyDone();const m=code===0?'Check finished: '+t.title:'The check did not finish: '+t.title;toast(code===0?'Check finished':'The check did not finish',code===0?'ok':'bad',{d:t.title});notify(m)})};
 const runBrief=()=>{if(RUN.brief)return;RUN.brief=true;const rb=$('runbrief'),rs=$('runstate'),t0=Date.now();rb.disabled=true;rb.classList.add('spin');rs.className='runstate';
- const tick=()=>{const s=Math.floor((Date.now()-t0)/1000);rs.textContent="Building today's brief"+' '+Math.floor(s/60)+':'+pad(s%60)+' (about 15 minutes)'};tick();const iv=setInterval(tick,1000);
- runClaude('/worklight-lite',(code,tail)=>{clearInterval(iv);delete RUN.brief;rb.disabled=false;rb.classList.remove('spin');
+ const tick=()=>{const s=Math.floor((Date.now()-t0)/1000);rs.textContent=(isToday?'Reading what is new ':"Building today's brief ")+Math.floor(s/60)+':'+pad(s%60)+(isToday?'':' (about 15 minutes)')};tick();const iv=setInterval(tick,1000);
+ runClaude('/worklight-lite refresh',(code,tail)=>{clearInterval(iv);delete RUN.brief;rb.disabled=false;rb.classList.remove('spin');
   if(code===0)rs.textContent='Brief updated. Reload the page to see it.';else{rs.className='runstate err';rs.textContent='The brief did not finish'+' ('+code+'). '+String(tail||'').trim().split('\n').slice(-2).join(' ').slice(0,220)}
   notify(code===0?'Your morning brief is ready.':'The morning brief did not finish.')})};
 CFG.desktopButtons&&(async()=>{const cl=window.claude;let d=null;try{d=cl&&cl.use?await cl.use('desktop'):null}catch(_){}
@@ -487,7 +493,8 @@ document.addEventListener('click',ev=>{const t=ev.target,f=s=>t.closest(s);let b
  if(b=f('[data-vis]')){openV(b.dataset.vis);return}
  if(b=f('[data-start]')){DESK?openStart(b.dataset.start):clip(CMD[b.dataset.start],'Command copied. Paste it into Claude Code.');return}
  if(b=f('[data-check]')){DESK?runCheck(b.dataset.check):clip(CHK[b.dataset.check],'Check command copied. Paste it into Claude Code.');return}
- if(f('#runbrief')){DESK?runBrief():clip('/worklight-lite','Refresh command copied. Paste it into Claude Code.')}});
+ if(b=f('[data-notes]')){const m=NN[b.dataset.notes];clip(`/worklight-lite add notes for "${m.title}" (${m.date}): `,'Command copied. Paste it into Claude Code, then add the notes or a file.');return}
+ if(f('#runbrief')){DESK?runBrief():clip('/worklight-lite refresh','Refresh command copied. Paste it into Claude Code, then reload this page.')}});
 }
 </script>
 </body>
